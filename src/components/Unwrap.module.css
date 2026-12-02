@@ -220,3 +220,34 @@
 .theatre .tags :global(.tag-text) {
   font-size: 1.8rem;
 }
+
+/* Snow settling on the gift's lid: each flake drifts down a little way and fades. */
+.flake {
+  opacity: 0;
+  animation: settle linear infinite;
+}
+
+@keyframes settle {
+  0% {
+    opacity: 0;
+    transform: translate(0, -150px);
+  }
+  15% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.9;
+    transform: translate(6px, 2px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(6px, 4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flake {
+    animation: none;
+    opacity: 0.7;
+  }
+}

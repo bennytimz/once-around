@@ -204,19 +204,37 @@ export function RingScene({ snap, serverNow, kulas = [], onKulaDone, compact, la
   );
 }
 
+/** Split a long name over two lines at the space nearest its middle, so full names always show. */
+export function labelLines(name: string): string[] {
+  if (name.length <= 14 || !name.includes(" ")) return [name];
+  let best = -1;
+  for (let i = 0; i < name.length; i++) if (name[i] === " " && (best < 0 || Math.abs(i - name.length / 2) < Math.abs(best - name.length / 2))) best = i;
+  return [name.slice(0, best), name.slice(best + 1)];
+}
+
 function IslandLabel({ island, scale, you, compact }: { island: IslandView; scale: number; you: boolean; compact?: boolean }) {
-  const name = island.name.length > 16 ? island.name.slice(0, 15) + "…" : island.name;
-  const fs = Math.max(12, (compact ? 17 : 15) * Math.max(scale, 0.75));
-  const w = Math.max(56, name.length * fs * 0.56 + 18);
+  const lines = you ? ["You"] : labelLines(island.name);
+  const longest = Math.max(...lines.map((l) => l.length));
+  const base = Math.max(12, (compact ? 17 : 15) * Math.max(scale, 0.75));
+  // A very long single word shrinks rather than being cut.
+  const fs = longest > 18 ? (base * 18) / longest : base;
+  const lh = fs * 1.12;
+  const w = Math.max(56, longest * fs * 0.56 + 18);
+  const h = lh * lines.length + 10;
   const code = island.spirit ? "SPIRIT" : island.isElf ? "ELF" : island.countryCode || "";
   return (
     <g transform={`translate(0,${30 * scale + 8})`} className={s.label}>
-      <rect x={-w / 2} y={0} width={w} height={fs + 10} rx="2" className={you ? s.labelYou : s.labelPaper} />
-      <text x="0" y={fs + 1} textAnchor="middle" fontSize={fs} className={s.labelText}>
-        {you ? "You" : name}
+      <title>{island.name}</title>
+      <rect x={-w / 2} y={0} width={w} height={h} rx="2" className={you ? s.labelYou : s.labelPaper} />
+      <text textAnchor="middle" fontSize={fs} className={s.labelText}>
+        {lines.map((l, i) => (
+          <tspan key={i} x="0" y={5 + fs * 0.92 + i * lh}>
+            {l}
+          </tspan>
+        ))}
       </text>
       {code && (
-        <text x={w / 2 + 5} y={fs * 0.95} textAnchor="start" fontSize={fs * 0.66} className={island.spirit ? s.spiritStamp : island.isElf ? s.elfStamp : s.stamp}>
+        <text x={w / 2 + 5} y={fs * 0.95} textAnchor="start" fontSize={Math.max(base * 0.66, 9)} className={island.spirit ? s.spiritStamp : island.isElf ? s.elfStamp : s.stamp}>
           {code}
         </text>
       )}

@@ -22,6 +22,9 @@ type Phase = "closed" | "opening" | "journey" | "note" | "done";
  * tissue lifts out of the box, then a lantern boat retraces the route while
  * each wish tag drops in, and finally the note inside is revealed.
  */
+/** Flakes drifting down onto the lid: x, radius, delay, duration. */
+const SNOW = Array.from({ length: 14 }, (_, i) => ({ x: -140 + ((i * 97) % 280), r: 1.6 + ((i * 7) % 5) * 0.45, d: -((i * 1.37) % 6), t: 5 + ((i * 3) % 4) }));
+
 export function Unwrap({ journey: j, theatre, autoStart, onFinished, actions }: Props) {
   const [phase, setPhase] = useState<Phase>("closed");
   const stage = useRef<HTMLDivElement>(null);
@@ -117,6 +120,7 @@ export function Unwrap({ journey: j, theatre, autoStart, onFinished, actions }: 
       .to(q(".paper-l"), { x: -170, y: 90, rotate: -28, opacity: 0, duration: 1.0, ease: "power2.in", transformOrigin: "0% 100%" }, 1.5)
       .to(q(".paper-r"), { x: 170, y: 110, rotate: 24, opacity: 0, duration: 1.05, ease: "power2.in", transformOrigin: "100% 100%" }, 1.55)
       .to(q(".paper-lid"), { y: -60, rotate: -10, opacity: 0, duration: 0.7, ease: "power2.in" }, 1.6)
+      .to(q(".snow"), { opacity: 0, duration: 0.4 }, 1.5)
       // The lid lifts; tissue rises; light spills out.
       .to(q(".lid"), { y: -150, x: 40, rotate: 16, opacity: 0, duration: 1.0, ease: "power3.out" }, 2.4)
       .fromTo(q(".light"), { scaleY: 0.1, opacity: 0 }, { scaleY: 1, opacity: 1, duration: 1.1, transformOrigin: "50% 100%", ease: "power3.out" }, 2.45)
@@ -241,12 +245,56 @@ export function Unwrap({ journey: j, theatre, autoStart, onFinished, actions }: 
               <button type="button" className={s.boxButton} onClick={start} disabled={phase !== "closed"} aria-label="Pull the ribbon to unwrap">
                 <svg ref={boxSvg} viewBox="-220 -250 440 420" className={s.boxSvg} aria-hidden="true">
                   <defs>
-                    <pattern id="wrapPat" width="44" height="44" patternUnits="userSpaceOnUse">
-                      <rect width="44" height="44" fill={paper} />
-                      <path d="M11 6v10M6 11h10M7.5 7.5l7 7M14.5 7.5l-7 7" stroke="#F5EDE0" strokeOpacity=".28" strokeWidth="1.4" />
-                      <circle cx="33" cy="31" r="2.2" fill={rib} fillOpacity=".55" />
-                      <path d="M30 13 l3 -4 l3 4 z" fill="#F5EDE0" fillOpacity=".18" />
+                    {/* Patterned wrapping paper: snowflakes, stars and berries on a fine pinstripe. */}
+                    <pattern id="wrapPat" width="64" height="64" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
+                      <rect width="64" height="64" fill={paper} />
+                      <path d="M0 64 L64 0 M-16 16 L16 -16 M48 80 L80 48" stroke="#000" strokeOpacity=".07" strokeWidth="5" />
+                      <g transform="translate(16 16)" stroke="#F5EDE0" strokeOpacity=".5" strokeWidth="1.5" strokeLinecap="round">
+                        <path d="M0 -8 V8 M-7 -4 L7 4 M-7 4 L7 -4" />
+                        <path d="M-2 -6 L0 -8 L2 -6 M-2 6 L0 8 L2 6" fill="none" />
+                      </g>
+                      <path d="M48 41 l2.2 4.6 5 .7 -3.6 3.5 .9 5 -4.5 -2.4 -4.5 2.4 .9 -5 -3.6 -3.5 5 -.7 Z" fill="#F4B860" fillOpacity=".55" />
+                      <circle cx="46" cy="14" r="2.6" fill={rib} fillOpacity=".75" />
+                      <circle cx="50" cy="17" r="2.2" fill={rib} fillOpacity=".6" />
+                      <circle cx="15" cy="47" r="1.6" fill="#F5EDE0" fillOpacity=".4" />
                     </pattern>
+                    {/* Papercut grain, clipped to whatever it is applied to. */}
+                    <filter id="paperGrain" x="0" y="0" width="100%" height="100%">
+                      <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4" result="n" />
+                      <feColorMatrix in="n" values="0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .85  0 0 0 .22 0" result="g" />
+                      <feComposite in="g" in2="SourceAlpha" operator="in" />
+                    </filter>
+                    <linearGradient id="paperShade" x1="0" x2="1">
+                      <stop offset="0" stopColor="#fff" stopOpacity=".1" />
+                      <stop offset=".55" stopColor="#000" stopOpacity="0" />
+                      <stop offset="1" stopColor="#000" stopOpacity=".28" />
+                    </linearGradient>
+                    <linearGradient id="lidShade" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stopColor="#fff" stopOpacity=".16" />
+                      <stop offset="1" stopColor="#000" stopOpacity=".22" />
+                    </linearGradient>
+                    {/* Satin: dark edges, a bright sheen just off-centre. */}
+                    <linearGradient id="satinV" gradientUnits="userSpaceOnUse" x1="-15" y1="0" x2="15" y2="0">
+                      <stop offset="0" stopColor="#000" stopOpacity=".35" />
+                      <stop offset=".3" stopColor="#fff" stopOpacity=".05" />
+                      <stop offset=".42" stopColor="#fff" stopOpacity=".55" />
+                      <stop offset=".55" stopColor="#fff" stopOpacity=".08" />
+                      <stop offset="1" stopColor="#000" stopOpacity=".38" />
+                    </linearGradient>
+                    <linearGradient id="satinH" gradientUnits="userSpaceOnUse" x1="0" y1="46" x2="0" y2="70">
+                      <stop offset="0" stopColor="#000" stopOpacity=".32" />
+                      <stop offset=".35" stopColor="#fff" stopOpacity=".5" />
+                      <stop offset=".55" stopColor="#fff" stopOpacity=".06" />
+                      <stop offset="1" stopColor="#000" stopOpacity=".35" />
+                    </linearGradient>
+                    <linearGradient id="satinLoop" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stopColor="#fff" stopOpacity=".45" />
+                      <stop offset=".45" stopColor="#fff" stopOpacity=".04" />
+                      <stop offset="1" stopColor="#000" stopOpacity=".35" />
+                    </linearGradient>
+                    <filter id="softShadow" x="-50%" y="-200%" width="200%" height="500%">
+                      <feGaussianBlur stdDeviation="10" />
+                    </filter>
                     <linearGradient id="boxLight" x1="0" y1="1" x2="0" y2="0">
                       <stop offset="0" stopColor="#FFF1CC" stopOpacity=".95" />
                       <stop offset=".35" stopColor="#F4B860" stopOpacity=".45" />
@@ -257,7 +305,9 @@ export function Unwrap({ journey: j, theatre, autoStart, onFinished, actions }: 
                       <stop offset="1" stopColor="#F4B860" stopOpacity="0" />
                     </radialGradient>
                   </defs>
-                  <ellipse cx="0" cy="150" rx="170" ry="20" fill="#000" opacity=".35" />
+                  {/* Soft shadow on the ground, plus a tight contact shadow. */}
+                  <ellipse cx="6" cy="152" rx="180" ry="22" fill="#000" opacity=".5" filter="url(#softShadow)" />
+                  <ellipse cx="0" cy="142" rx="140" ry="7" fill="#000" opacity=".35" />
                   <g className="box">
                     {/* Inside: light and tissue */}
                     <g className="light" opacity="0">
@@ -285,6 +335,7 @@ export function Unwrap({ journey: j, theatre, autoStart, onFinished, actions }: 
                     ))}
                     {/* Kraft box beneath the paper */}
                     <rect x="-130" y="-30" width="260" height="170" fill="#B88B5C" />
+                    <rect x="-130" y="-30" width="260" height="170" filter="url(#paperGrain)" />
                     <rect x="-130" y="-30" width="260" height="22" fill="#8F6A43" />
                     <rect x="60" y="-30" width="70" height="170" fill="#000" opacity=".08" />
                     <rect x="-24" y="-8" width="48" height="148" fill="#D8BE93" opacity=".55" />
@@ -293,33 +344,74 @@ export function Unwrap({ journey: j, theatre, autoStart, onFinished, actions }: 
                       <rect x="-145" y="-72" width="290" height="46" fill="#C49B6C" />
                       <rect x="-145" y="-34" width="290" height="8" fill="#9C7449" />
                     </g>
-                    {/* Wrapping paper, torn along a jagged seam */}
-                    <path className="paper-l" d={tornHalf("l")} fill="url(#wrapPat)" />
-                    <path className="paper-r" d={tornHalf("r")} fill="url(#wrapPat)" />
-                    <path className="paper-l" d={tornHalf("l")} fill="none" stroke={paperDark} strokeWidth="2" />
-                    <path className="paper-r" d={tornHalf("r")} fill="none" stroke={paperDark} strokeWidth="2" />
+                    {/* Wrapping paper, torn along a jagged seam: pattern, grain and shading. */}
+                    {(["l", "r"] as const).map((side) => (
+                      <g key={side} className={side === "l" ? "paper-l" : "paper-r"}>
+                        <path d={tornHalf(side)} fill="url(#wrapPat)" />
+                        <path d={tornHalf(side)} filter="url(#paperGrain)" />
+                        <path d={tornHalf(side)} fill="url(#paperShade)" />
+                        <path d={tornHalf(side)} fill="none" stroke={paperDark} strokeWidth="2" />
+                      </g>
+                    ))}
                     <g className="paper-lid">
                       <rect x="-150" y="-76" width="300" height="52" fill="url(#wrapPat)" />
+                      <rect x="-150" y="-76" width="300" height="52" filter="url(#paperGrain)" />
+                      <rect x="-150" y="-76" width="300" height="52" fill="url(#lidShade)" />
                       <rect x="-150" y="-30" width="300" height="6" fill={paperDark} />
+                      {/* Snow settled on the lid, with a cool shadow beneath its lip. */}
+                      <path
+                        d="M-150 -74 C-138 -86 -120 -80 -108 -86 C-92 -94 -78 -82 -60 -88 C-44 -94 -30 -84 -16 -86 C10 -90 26 -82 44 -88 C62 -95 80 -82 98 -87 C116 -92 132 -82 150 -84 L150 -70 C130 -66 116 -72 96 -68 C76 -64 60 -71 40 -68 C18 -65 2 -71 -20 -68 C-40 -65 -58 -72 -80 -68 C-100 -64 -120 -71 -150 -67 Z"
+                        fill="#F3F7FA"
+                      />
+                      <path d="M-150 -67 C-120 -71 -100 -64 -80 -68 C-58 -72 -40 -65 -20 -68 C2 -71 18 -65 40 -68 C60 -71 76 -64 96 -68 C116 -72 130 -66 150 -70" stroke="#b9cbd6" strokeWidth="2" fill="none" />
+                      <path d="M-118 -84 C-104 -89 -94 -86 -84 -88 M20 -87 C36 -90 48 -86 60 -89" stroke="#fff" strokeWidth="2" strokeLinecap="round" fill="none" />
                     </g>
-                    {/* Ribbon */}
+                    {/* Satin ribbon: colour, then sheen. */}
                     <path className="band-v" d="M0 -76 V140" stroke={rib} strokeWidth="30" />
+                    <path className="band-v" d="M0 -76 V140" stroke="url(#satinV)" strokeWidth="30" />
                     <path className="band-h" d="M-130 58 H130" stroke={rib} strokeWidth="24" />
-                    <path className="tail" d="M0 -76 C-20 -40 -40 -20 -60 10 L-46 16 C-28 -12 -12 -36 0 -70 Z" fill={rib} />
-                    <path className="tail" d="M0 -76 C20 -40 40 -20 60 10 L46 16 C28 -12 12 -36 0 -70 Z" fill={rib} />
-                    <path className="loop-l" d="M0 -78 C-70 -170 -130 -90 0 -78 Z" fill={rib} stroke="rgb(0 0 0 / .2)" strokeWidth="2" />
-                    <path className="loop-r" d="M0 -78 C70 -170 130 -90 0 -78 Z" fill={rib} stroke="rgb(0 0 0 / .2)" strokeWidth="2" />
-                    <ellipse className="knot" cx="0" cy="-78" rx="18" ry="14" fill={rib} stroke="rgb(0 0 0 / .25)" strokeWidth="2" />
+                    <path className="band-h" d="M-130 58 H130" stroke="url(#satinH)" strokeWidth="24" />
+                    <g className="tail">
+                      <path d="M0 -76 C-20 -40 -40 -20 -60 10 L-46 16 C-28 -12 -12 -36 0 -70 Z" fill={rib} />
+                      <path d="M-4 -66 C-20 -38 -34 -18 -52 8" stroke="#fff" strokeOpacity=".35" strokeWidth="2" fill="none" />
+                    </g>
+                    <g className="tail">
+                      <path d="M0 -76 C20 -40 40 -20 60 10 L46 16 C28 -12 12 -36 0 -70 Z" fill={rib} />
+                      <path d="M0 -76 C20 -40 40 -20 60 10 L46 16 C28 -12 12 -36 0 -70 Z" fill="#000" opacity=".15" />
+                    </g>
+                    <g className="loop-l">
+                      <path d="M0 -78 C-70 -170 -130 -90 0 -78 Z" fill={rib} stroke="rgb(0 0 0 / .2)" strokeWidth="2" />
+                      <path d="M0 -78 C-70 -170 -130 -90 0 -78 Z" fill="url(#satinLoop)" />
+                      <path d="M-8 -84 C-40 -104 -64 -112 -84 -106" stroke="#000" strokeOpacity=".22" strokeWidth="3" fill="none" strokeLinecap="round" />
+                      <path d="M-22 -96 C-40 -112 -60 -114 -72 -104" stroke="#fff" strokeOpacity=".5" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+                    </g>
+                    <g className="loop-r">
+                      <path d="M0 -78 C70 -170 130 -90 0 -78 Z" fill={rib} stroke="rgb(0 0 0 / .2)" strokeWidth="2" />
+                      <path d="M0 -78 C70 -170 130 -90 0 -78 Z" fill="url(#satinLoop)" />
+                      <path d="M8 -84 C40 -104 64 -112 84 -106" stroke="#000" strokeOpacity=".22" strokeWidth="3" fill="none" strokeLinecap="round" />
+                      <path d="M22 -96 C40 -112 60 -114 72 -104" stroke="#fff" strokeOpacity=".4" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+                    </g>
+                    <g className="knot">
+                      <ellipse cx="0" cy="-78" rx="18" ry="14" fill={rib} stroke="rgb(0 0 0 / .25)" strokeWidth="2" />
+                      <ellipse cx="-4" cy="-82" rx="8" ry="4" fill="#fff" opacity=".4" />
+                    </g>
                     {/* Gift tag */}
                     <g className="gift-tag">
                       <path d="M12 -74 Q60 -40 112 -8" stroke="#F5EDE0" strokeWidth="2.5" fill="none" />
                       <g transform="translate(110,-24) rotate(14)">
                         <path d="M0 14 L18 0 H120 V56 H18 Z" fill="#F8F1E4" />
+                        <path d="M0 14 L18 0 H120 V56 H18 Z" filter="url(#paperGrain)" />
                         <circle cx="16" cy="28" r="4" fill="#2A211C" opacity=".5" />
                         <text x="70" y="36" textAnchor="middle" fontFamily="var(--font-hand)" fontWeight="600" fontSize="24" fill="#2A211C">
                           {j.toName.length > 10 ? j.toName.slice(0, 9) + "…" : j.toName}
                         </text>
                       </g>
+                    </g>
+                    {/* Gentle snow, settling on the lid. */}
+                    <g className="snow" aria-hidden="true">
+                      {SNOW.map((f, i) => (
+                        <circle key={i} cx={f.x} cy={-92} r={f.r} fill="#fff" className={s.flake} style={{ animationDelay: `${f.d}s`, animationDuration: `${f.t}s` }} />
+                      ))}
                     </g>
                   </g>
                 </svg>
