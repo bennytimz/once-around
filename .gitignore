@@ -1,0 +1,14 @@
+node_modules
+dist
+.netlify
+.env
+.env.*
+test-results
+playwright-report
+lighthouse
+video/node_modules
+video/out/*.mp4.tmp
+video/public/footage
+video/.remotion
+*.log
+.DS_Store

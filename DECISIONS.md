@@ -1,0 +1,23 @@
+# Decisions log
+
+A running record of judgement calls made while building Once Around, with the reason for each.
+
+## Platform
+
+- **Node 24 locally and in builds.** The Netlify Server docs require Node 24+ for the build, and `netlify dev` runs the server on the machine's Node. Installed Node 24.23.0 with nvm (Node 22 is still installed; `nvm use 22.23.5` switches back). `netlify.toml` pins `NODE_VERSION = "24"`.
+- **Handler export + `upgradeWebSocket`.** Netlify Server supports a default-exported `(request, context)` handler with `upgradeWebSocket()` from `@netlify/server`. It is the first-party API, it uses the `ws` library internally, and it gives each WebSocket the request `context` (geo) directly. The brief mentions `ws`, and this satisfies it through Netlify's own wrapper; the docs win where they differ.
+- **`scale: { max: 1 }`.** The ring engine holds live state in memory. Free plans run one instance anyway. Pinning max 1 makes the single-instance assumption explicit, so a future plan upgrade can't silently split a ring across instances.
+- **No SPA catch-all rewrite.** The docs warn that `/* /index.html 200` sends every request past the server. Instead the server serves `index.html` for app routes (`/sea`, `/family/:code`, `/g/:slug`…) and injects per-page Open Graph tags. That's how gift links get rich previews on X and WhatsApp.
+- **Own tiny router, not react-router.** Seven routes, no nested data loading; a 60-line router keeps the bundle small and avoids API churn.
+- **State persistence:** one `engine/state` blob (rings, islands, live gifts) written through with a 1.2 s debounce, plus one `gift/<slug>` blob per homecoming so `/g/:slug` works forever and the live state stays small. Everything is flushed on `onShutdown`.
+
+## Game rules (where the brief left room)
+
+- **Stops.** The sender's wish is the harbour, not a stop. A Global gift makes 12 stops after leaving its sender. A Family gift visits every member except the sender and the recipient, then arrives.
+- **Quiet stops.** When a holder's timer runs out, the gift drifts on and that island is recorded as a quiet stop ("sailed past quietly"). It still counts as a stop: the gift really did pass through.
+- **Becalmed gifts (Global).** If nobody eligible is online, the gift waits at sea and is picked up by the next eligible island that comes online. If it stays becalmed for 12 hours, it comes home with the wishes it has. Without this, an early, quiet sea would trap gifts forever. The UI says so plainly.
+- **Presence.** Global: online means a WebSocket is open (with a 10 s grace period for reconnects). Family: a member counts as at the table if seen in the last 90 s, because phones lock their screens at dinner. Their 45 s timer still applies, so a locked phone never stalls the game.
+- **Kula moment** is detected when a gift *lands* (after its sail animation), not when it is dispatched, so both gifts really are on the island together.
+- **Christmas-morning delivery.** The server withholds the wishes and the inside note until 25 Dec 00:00 in the earliest time zone (UTC+14, i.e. 24 Dec 10:00 UTC). The page then counts down to the viewer's own local midnight. The option is offered only before Christmas.
+- **Wish texts.** On the Global Ring, wishes are public as they're written (they feed the ticker). On a Family Ring, the table screen shows that a wish was added but not its text, so the finale stays a surprise. The current holder can read the earlier tags on the gift they hold, like the stories carried by a Kula valuable.
+- **Elves** exist only in Family Rings, only when the host taps "Practice with the elves", and are always labelled as elves. They never appear on the Global Ring.
