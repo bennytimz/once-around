@@ -12,3 +12,4 @@ video/public/footage
 video/.remotion
 *.log
 .DS_Store
+video/tmp/
