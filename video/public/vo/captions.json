@@ -2,28 +2,13 @@
  "s01-1915": [
   {
    "start": 0.1,
-   "end": 7.626,
-   "text": "In 1915, in the islands of Milne Bay, people paddled across open sea to give away a necklace."
+   "end": 9.744,
+   "text": "In 1915, a young anthropologist named Bronisław Malinowski was stranded by war on a cluster of islands off Papua New Guinea."
   },
   {
-   "start": 7.576,
-   "end": 12.115,
-   "text": "Red shell necklaces travelled clockwise around a ring of islands."
-  },
-  {
-   "start": 12.115,
-   "end": 14.734,
-   "text": "White armbands travelled the other way."
-  },
-  {
-   "start": 14.734,
-   "end": 16.26,
-   "text": "Nobody kept them."
-  },
-  {
-   "start": 16.26,
-   "end": 18.313,
-   "text": "They were always passed on."
+   "start": 9.694,
+   "end": 16.3,
+   "text": "There, he watched people paddle hundreds of miles across open sea… just to give away a necklace."
   }
  ],
  "s02-title": [
@@ -162,6 +147,18 @@
    "start": 11.115,
    "end": 16.839,
    "text": "It writes through to Netlify Blobs, so it wakes from sleep exactly where the sea left off."
+  }
+ ],
+ "v01-hook": [
+  {
+   "start": 0.1,
+   "end": 3.955,
+   "text": "What if a gift had to sail around the world before it reached you?"
+  },
+  {
+   "start": 3.905,
+   "end": 5.655,
+   "text": "This is Once Around."
   }
  ],
  "s11-outro": [

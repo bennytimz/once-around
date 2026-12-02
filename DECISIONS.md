@@ -71,3 +71,13 @@ A running record of judgement calls made while building Once Around, with the re
 - **Storage stays cheap:** sailors' own gifts are never archived or saved. Sailor islands are saved without their changing counters, and the saver skips writes that would change nothing. A sea kept busy only by sailors writes nothing to Blobs; they start again on wake.
 - The one-off purge of the recording's test seeding has done its job and is removed. The "calm tonight" and "past journeys" screens stay only as fallbacks for when no gift is at sea.
 - **Demo video:** the Global Ring shot (1:38–1:55) was re-recorded against production as a visitor (`record.mjs sealive`), so no island was lit and nothing was written. It shows the living sea with the label "Night Sailors: spirits, labelled as spirits". The "Choose Christmas morning" line still uses the original launch-form footage, which shows no test names, because launching live would mean lighting a new island in production. Only render segment 3 was re-rendered; the soundtrack and the other segments are unchanged.
+
+## Polish pass from a frame-by-frame review (Dec 2)
+
+- **Island labels** wrap at the space nearest the middle instead of truncating, so "The Ferryman of Snow" and "Starling of the Long Night" show in full. A single very long word shrinks rather than being cut.
+- **The unwrap box** now has patterned, grained wrapping paper, a satin ribbon with sheen, a soft shadow, and snow settling on the lid. The snow stops under reduced motion.
+- **The long cut opens on a papercut scene** with no website UI, drawn in SVG inside Remotion: 1915, Malinowski's tent, a steamer leaving with the war, then Massim canoes carrying a red shell necklace. Only the changed narration was regenerated (Ava, -5%). The scene keeps its 588 frames, so nothing after it moved.
+- **The title scene is papercut too.** The landing page under the title caused the "we brought it back" collision, so it is gone.
+- **The Global Ring shot is reframed** past the counters bar. **The architecture section** is now an animated diagram that lights each part as the narration names it.
+- **The desktop unwrap was re-recorded read-only** (`giftdesk`), along with the phone gift and the living sea. No family table was written to production.
+- **The vertical cut opens on a new hook line** over the papercut ring: "What if a gift had to sail around the world before it reached you? This is Once Around." That makes it 58 s. The Kula shot is reframed so labels stay whole, and the finale uses the phone's own unwrap.

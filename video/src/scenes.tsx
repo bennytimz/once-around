@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import { AbsoluteFill, Audio, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { DUR, FPS, M, VO_IN } from "./data";
-import { Backdrop, C, Captions, FadeIn, Footage, fonts, Label, Phone, Still, Title } from "./parts";
+import { ServerDiagram } from "./diagram";
+import { Opening1915, RingTitle } from "./papercut";
+import { Backdrop, C, Captions, FadeIn, Footage, fonts, Label, Phone, Title } from "./parts";
 
 export interface Scene {
   id: string;
@@ -9,12 +11,6 @@ export interface Scene {
   render: (len: number) => ReactNode;
 }
 
-/** Darkens the shot from `at` seconds so a title can sit on top. */
-function Dim({ at }: { at: number }) {
-  const f = useCurrentFrame();
-  const o = interpolate(f, [at * FPS, at * FPS + 12], [0, 0.72], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  return <AbsoluteFill style={{ background: C.deep, opacity: o }} />;
-}
 
 export const sceneLen = (s: Scene, voIn = VO_IN) => voIn + DUR[s.id] + s.pad;
 
@@ -22,12 +18,13 @@ export const sceneLen = (s: Scene, voIn = VO_IN) => voIn + DUR[s.id] + s.pad;
 export const DEMO: Scene[] = [
   {
     id: "s01-1915",
-    pad: 0.9,
+    // Holds the scene at 588 frames so nothing after it moves.
+    pad: 2.93,
     render: (len) => (
       <>
-        <Footage src="landing.mp4" from={1} rate={1.7} len={len} zoom={[1.0, 1.05]} />
-        <Label x={1380} y={70} delay={0.6}>
-          the Kula Ring, Milne Bay
+        <Opening1915 len={len} />
+        <Label x={90} y={80} delay={6.6}>
+          the Trobriand Islands, Milne Bay
         </Label>
       </>
     ),
@@ -35,17 +32,7 @@ export const DEMO: Scene[] = [
   {
     id: "s02-title",
     pad: 1.0,
-    render: (len) => (
-      <>
-        <Footage src="landing.mp4" from={64} len={len} zoom={[1.06, 1.0]} origin="50% 30%" />
-        <Dim at={3.0} />
-        <AbsoluteFill style={{ justifyContent: "center", alignItems: "center" }}>
-          <Sequence from={Math.round(3.2 * FPS)} layout="none">
-            <Title big="Once Around" sub="a gift that sails the world before it reaches you" align="center" />
-          </Sequence>
-        </AbsoluteFill>
-      </>
-    ),
+    render: (len) => <RingTitle len={len} titleAt={3.2} sub="a gift that sails the world before it reaches you" />,
   },
   {
     id: "s03-table",
@@ -108,7 +95,8 @@ export const DEMO: Scene[] = [
   {
     id: "s08-finale",
     pad: 1.0,
-    render: (len) => <Footage src="family-tv.mp4" from={M.tv.finale + 0.4} rate={1.35} len={len} zoom={[1.0, 1.08]} origin="50% 40%" />,
+    // The homecoming on a big screen, with the new paper, ribbon and snow.
+    render: (len) => <Footage src="giftdesk.mp4" from={M.giftdesk.pull - 0.4} rate={1.35} len={len} zoom={[1.3, 1.18]} origin="50% 42%" />,
   },
   {
     id: "s09-global",
@@ -117,11 +105,11 @@ export const DEMO: Scene[] = [
       <>
         {/* The living Global Ring: the Night Sailors keep gifts moving. */}
         <Sequence durationInFrames={Math.round(5.5 * FPS)}>
-          <Footage src="sealive.mp4" from={2} len={5.5} zoom={[1.0, 1.06]} origin="34% 45%" />
+          <Footage src="sealive.mp4" from={2} len={5.5} zoom={[1.27, 1.32]} origin="8% 64%" />
         </Sequence>
         <Sequence from={Math.round(5.5 * FPS)} durationInFrames={Math.round(5.2 * FPS)}>
           <FadeIn frames={8}>
-            <Footage src="sealive.mp4" from={21} len={5.2} zoom={[1.3, 1.42]} origin="34% 42%" />
+            <Footage src="sealive.mp4" from={21} len={5.2} zoom={[1.34, 1.42]} origin="12% 68%" />
           </FadeIn>
         </Sequence>
         {/* "Choose Christmas morning": the delivery step of the launch form. */}
@@ -129,6 +117,10 @@ export const DEMO: Scene[] = [
           <FadeIn frames={8}>
             <Footage src="sea.mp4" from={17.8} len={len - 10.7} zoom={[1.08, 1.16]} origin="50% 45%" />
           </FadeIn>
+        </Sequence>
+        <Sequence durationInFrames={Math.round(10.7 * FPS)}>
+          {/* Fade out the edge of the side panel so only the ring shows. */}
+          <AbsoluteFill style={{ background: `linear-gradient(90deg, transparent 88%, ${C.night} 99%)` }} />
         </Sequence>
         <Sequence durationInFrames={Math.round(10.7 * FPS)}>
           <Label x={90} y={150} delay={1}>
@@ -141,18 +133,7 @@ export const DEMO: Scene[] = [
   {
     id: "s10-server",
     pad: 1.0,
-    render: (len) => (
-      <>
-        <Sequence durationInFrames={Math.round(9.5 * FPS)}>
-          <Still src="primitive.png" len={9.5} zoom={[0.98, 1.06]} origin="45% 45%" />
-        </Sequence>
-        <Sequence from={Math.round(9.5 * FPS)}>
-          <FadeIn frames={8}>
-            <Footage src="how.mp4" from={M.how.scroll + 2} rate={1.8} len={len - 9.5} zoom={[1.0, 1.05]} />
-          </FadeIn>
-        </Sequence>
-      </>
-    ),
+    render: (len) => <ServerDiagram len={len} />,
   },
   {
     id: "s11-outro",
@@ -170,31 +151,20 @@ export const DEMO: Scene[] = [
 
 /** The 60-second vertical cut: phones first. */
 export const VERTICAL: Scene[] = [
-  {
-    id: "s02-title",
-    pad: 0.1,
-    render: (len) => (
-      <>
-        <Footage src="landing.mp4" from={64} len={len} zoom={[1.08, 1.0]} position="50% 50%" />
-        <Dim at={3.0} />
-        <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", paddingBottom: 200 }}>
-          <Sequence from={Math.round(3.2 * FPS)} layout="none">
-            <Title big="Once Around" sub="a gift that sails the world before it reaches you" align="center" vertical />
-          </Sequence>
-        </AbsoluteFill>
-      </>
-    ),
-  },
+  // The hook, over the strongest picture: the ring with gifts sailing it.
+  { id: "v01-hook", pad: 0.9, render: (len) => <RingTitle len={len} titleAt={4.0} vertical /> },
   { id: "s04-wrap", pad: 0.1, render: (len) => <Footage src="family-dad.mp4" from={M.dad.wrap - 0.3} rate={1.4} len={len} zoom={[1.0, 1.06]} /> },
   { id: "s05-held", pad: 0.1, render: (len) => <Footage src="family-ada.mp4" from={50} len={len} zoom={[1.0, 1.08]} origin="50% 70%" /> },
-  { id: "s06-kula", pad: 0.1, render: (len) => <Footage src="family-tv.mp4" from={M.tv.elves + 3} len={len} zoom={[1.0, 1.35]} position="12% 50%" origin="30% 55%" /> },
-  { id: "s08-finale", pad: 0.1, render: (len) => <Footage src="family-tv.mp4" from={M.tv.finale + 2.5} rate={1.35} len={len} zoom={[1.0, 1.08]} position="50% 50%" /> },
+  // The left of the ring, where the Kula moment lands, with every label whole.
+  { id: "s06-kula", pad: 0.1, render: (len) => <Footage src="family-tv.mp4" from={M.tv.elves + 3} len={len} zoom={[1.0, 1.06]} position="1% 50%" origin="30% 50%" /> },
+  // The phone's own unwrap: the box, the journey, the tags.
+  { id: "s08-finale", pad: 0.1, render: (len) => <Footage src="gift.mp4" from={M.gift.pull - 0.3} rate={1.35} len={len} zoom={[1.0, 1.05]} position="50% 12%" origin="50% 30%" /> },
   {
     id: "s11-outro",
     pad: 0.6,
     render: (len) => (
       <>
-        <Footage src="gift.mp4" from={M.gift.pull + 5} rate={1.4} len={len} zoom={[1.0, 1.06]} />
+        <Footage src="gift.mp4" from={M.gift.pull + 17} rate={1.2} len={len} zoom={[1.0, 1.06]} position="50% 100%" />
         <AbsoluteFill style={{ background: "linear-gradient(rgb(7 18 31 / 0.97) 0%, rgb(7 18 31 / 0.94) 32%, transparent 52%)" }} />
         <AbsoluteFill style={{ alignItems: "center", paddingTop: 220 }}>
           <Title big="Once Around" sub="Never kept. Always passed on." url="once-around.netlify.app" align="center" vertical />

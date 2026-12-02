@@ -16,7 +16,7 @@
 | LinkedIn | `linkedin.com/in/your-profile` |
 | Bluesky | `@your-handle.bsky.social` |
 
-**Demo video:** `video/out/once-around-demo.mp4` (2:24, 1080p) · `video/out/once-around-60s.mp4` (60 s, 1080×1920) · poster `docs/poster.png` · GIF `video/out/once-around-10s.gif`
+**Demo video:** `video/out/once-around-demo.mp4` (2:24, 1080p) · `video/out/once-around-60s.mp4` (58 s, 1080×1920) · poster `docs/poster.png` · GIF `video/out/once-around-10s.gif`
 **Primitive diagram:** `submission/primitive.png` · **Live clip:** `submission/primitive-clip.mp4`
 
 ## One line

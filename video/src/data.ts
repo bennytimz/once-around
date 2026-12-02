@@ -14,6 +14,7 @@ export const M = {
   ada: m["family-ada"],
   sea: m.sea,
   gift: m.gift,
+  giftdesk: m.giftdesk,
   how: m.how,
 };
 

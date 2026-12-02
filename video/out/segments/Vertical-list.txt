@@ -1,3 +1,2 @@
 file 'C:/Users/oluwa/Projects/once-around/video/out/segments/Vertical-00.mp4'
 file 'C:/Users/oluwa/Projects/once-around/video/out/segments/Vertical-01.mp4'
-file 'C:/Users/oluwa/Projects/once-around/video/out/segments/Vertical-02.mp4'

@@ -240,6 +240,21 @@ if (scene === "gift") {
   await rec.stop();
 }
 
+if (scene === "giftdesk") {
+  // The same homecoming on a big screen: read-only, nothing is written.
+  const slug = process.argv[4] ?? marks.familyGifts?.find((g) => g.to === "Ada")?.slug;
+  if (!slug) throw new Error("no gift slug");
+  const page = await (await tvContext()).newPage();
+  await page.goto(`${base}/g/${slug}`, { waitUntil: "networkidle" });
+  await sleep(2000);
+  const rec = await recorder(page, "giftdesk", 1920, 1080);
+  await sleep(2500);
+  rec.mark("pull");
+  await page.getByRole("button", { name: "Pull the ribbon", exact: true }).click();
+  await sleep(24_000);
+  await rec.stop();
+}
+
 if (scene === "sea") {
   // Honest test islands, clearly named, on the real Global Ring.
   const tv = await (await tvContext()).newPage();

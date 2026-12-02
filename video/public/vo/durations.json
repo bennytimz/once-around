@@ -2,7 +2,7 @@
   "voice": "en-US-AvaNeural",
   "rate": "-5%",
   "durations": {
-    "s01-1915": 18.336,
+    "s01-1915": 16.32,
     "s02-title": 8.448,
     "s03-table": 12.648,
     "s04-wrap": 10.08,
@@ -12,6 +12,7 @@
     "s08-finale": 11.616,
     "s09-global": 15.384,
     "s10-server": 16.848,
-    "s11-outro": 8.136
+    "s11-outro": 8.136,
+    "v01-hook": 5.664
   }
 }
