@@ -10,6 +10,39 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <title>Once Around — a gift that sails the world before it reaches you</title>
     <!--meta-->
+    <script>
+      document.documentElement.dataset.mood = location.pathname === "/" ? "dusk" : "night";
+    </script>
+    <style>
+      /* A static poster of the sea, painted before any JS. The live canvas fades in over it. */
+      html {
+        background:
+          radial-gradient(circle at 80% 28%, #f5ede0 0 2.2vmin, rgb(245 237 224 / 0.14) 2.4vmin, transparent 12vmin),
+          linear-gradient(#060f1a, #0b1a2b 25%, #123150 42%, #0f2b45 42%, #163a5a 60%, #1f4b73 82%, #235480);
+        background-attachment: fixed;
+        min-height: 100%;
+      }
+      html[data-mood="dusk"] {
+        background:
+          radial-gradient(circle at 80% 49%, #fbd9a5 0 2.8vmin, rgb(251 200 140 / 0.25) 3vmin, transparent 16vmin),
+          linear-gradient(#1a2b3a, #5b4a4a 38%, #e39a5b 64%, #2c4655 64%, #285064 78%, #1d6178);
+        background-attachment: fixed;
+      }
+      @media (max-width: 899px) {
+        html {
+          background:
+            radial-gradient(circle at calc(100% - 46px) 96px, #f5ede0 0 15px, rgb(245 237 224 / 0.14) 16px, transparent 70px),
+            linear-gradient(#060f1a, #0b1a2b 25%, #123150 42%, #0f2b45 42%, #163a5a 60%, #1f4b73 82%, #235480);
+          background-attachment: fixed;
+        }
+        html[data-mood="dusk"] {
+          background:
+            radial-gradient(circle at calc(100% - 46px) 96px, #fbd9a5 0 15px, rgb(251 200 140 / 0.25) 16px, transparent 70px),
+            linear-gradient(#1a2b3a, #5b4a4a 38%, #e39a5b 64%, #2c4655 64%, #285064 78%, #1d6178);
+          background-attachment: fixed;
+        }
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>

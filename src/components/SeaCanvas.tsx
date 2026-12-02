@@ -127,9 +127,12 @@ export function SeaCanvas({ horizon = 0.5, mood = "night", snow = true, classNam
       }
 
       // Moon (or low dusk sun) and its halo.
-      const mx = w * 0.8 - pointer.x * 6;
-      const my = Math.max(60, hy * 0.32) + d * hy * 0.45 - pointer.y * 4;
-      const mr = Math.max(22, Math.min(w, h) * 0.045);
+      // Narrow screens: a small moon tucked in the top-right corner, clear of the text
+      // column. Wide screens: out in the open sky to the right of the copy.
+      const narrow = w < 900;
+      const mx = (narrow ? w - 46 : w * 0.8) - pointer.x * 6;
+      const my = (narrow ? 96 : Math.max(60, hy * 0.3) + d * hy * 0.35) - pointer.y * 4;
+      const mr = narrow ? 15 : Math.max(22, Math.min(w, h) * 0.045);
       const halo = ctx.createRadialGradient(mx, my, mr * 0.5, mx, my, mr * 5);
       halo.addColorStop(0, d > 0.5 ? dusk.glow : night.glow);
       halo.addColorStop(1, "rgba(0,0,0,0)");
@@ -238,17 +241,18 @@ export function SeaCanvas({ horizon = 0.5, mood = "night", snow = true, classNam
       }
       raf = requestAnimationFrame(loop);
     };
-    // Paint the sky at once; start the motion when the page has settled.
-    draw(performance.now());
+    // The poster sea in index.html is already on screen. Once the page has
+    // painted and gone idle, draw the first live frame and fade the canvas in.
     let started = false;
     const begin = () => {
       if (started || !running) return;
       started = true;
+      draw(performance.now());
+      canvas.style.opacity = "1";
       raf = requestAnimationFrame(loop);
     };
-    const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
-    if (ric) ric(begin, { timeout: 1200 });
-    else setTimeout(begin, 300);
+    const idle = "requestIdleCallback" in window;
+    const idleId = idle ? window.requestIdleCallback(begin, { timeout: 2000 }) : window.setTimeout(begin, 300);
 
     const vis = () => {
       if (document.hidden) {
@@ -256,8 +260,7 @@ export function SeaCanvas({ horizon = 0.5, mood = "night", snow = true, classNam
         cancelAnimationFrame(raf);
       } else if (!running) {
         running = true;
-        started = true;
-        raf = requestAnimationFrame(loop);
+        if (started) raf = requestAnimationFrame(loop);
       }
     };
     document.addEventListener("visibilitychange", vis);
@@ -265,6 +268,8 @@ export function SeaCanvas({ horizon = 0.5, mood = "night", snow = true, classNam
     return () => {
       running = false;
       cancelAnimationFrame(raf);
+      if (idle) window.cancelIdleCallback(idleId);
+      else clearTimeout(idleId);
       ro.disconnect();
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("visibilitychange", vis);
@@ -276,7 +281,7 @@ export function SeaCanvas({ horizon = 0.5, mood = "night", snow = true, classNam
       ref={ref}
       className={className}
       aria-hidden="true"
-      style={{ position: "fixed", inset: 0, width: "100%", height: "100%", zIndex: 0, display: "block" }}
+      style={{ position: "fixed", inset: 0, width: "100%", height: "100%", zIndex: 0, display: "block", opacity: 0, transition: "opacity .9s ease" }}
     />
   );
 }

@@ -26,3 +26,11 @@ A running record of judgement calls made while building Once Around, with the re
 
 - **Netlify project:** `once-around` on *bennytimz's team* (Free plan), https://once-around.netlify.app. Netlify Server runs on the Free plan (one `small` instance), as verified by the production smoke test (`node scripts/smoke.mjs https://once-around.netlify.app`).
 - **Visitor access.** The team default protected *every* deploy, production included, behind a Netlify login. The rules require the app to be public with no login, so the site's protection now covers non-production deploys only (`sso_login_context = non_production`). Draft and preview URLs remain private.
+
+## Performance
+
+- **Paper textures** are pre-rendered WebP tiles (`scripts/textures.mjs`), not live SVG `feTurbulence` backgrounds: these were re-rasterised under an animating full-screen canvas.
+- **The sea** draws at 1x device pixels and 24 fps on phones (30 fps on low-core laptops), paints one frame at once, and starts moving when the browser is idle. It pauses when the tab is hidden.
+- **GSAP is not on the critical path.** Only pages that animate import it. Landing chapters build their scroll scenes in an idle callback as they near the viewport.
+- **Fonts:** the Fraunces and Instrument Sans files are preloaded (a small Vite plugin finds the hashed names).
+- **Measurement caveat:** local Lighthouse on the 8 GB dev machine varies by ±15 points between identical runs under memory pressure. Scores are recorded in the README with the conditions they were taken under.

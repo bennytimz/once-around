@@ -1,5 +1,4 @@
 import { useContext, useEffect, useRef } from "react";
-import { gsap, ScrollTrigger } from "../lib/gsap.ts";
 import { Link, useTitle } from "../lib/router.tsx";
 import { reducedMotion } from "../lib/sound.ts";
 import { Footer, TopBar } from "../components/Chrome.tsx";
@@ -19,93 +18,108 @@ export default function Landing() {
   useEffect(() => {
     setSea({ horizon: 0.64, mood: "dusk", snow: false });
     const calm = reducedMotion();
-    const reveal = (el: Element) => {
-      if (calm) return;
-      gsap.utils.toArray<HTMLElement>("[data-reveal]", el).forEach((r) => {
-        gsap.from(r, { y: 40, opacity: 0, duration: 1, ease: "power2.out", scrollTrigger: { trigger: r, start: "top 85%" } });
-      });
+    let teardown: (() => void) | undefined;
+    let cancelled = false;
+    // GSAP (and its plugins) arrive after first paint, off the critical path.
+    const start = ({ gsap, ScrollTrigger }: typeof import("../lib/gsap.ts")) => {
+      if (cancelled) return;
+      const reveal = (el: Element) => {
+        if (calm) return;
+        gsap.utils.toArray<HTMLElement>("[data-reveal]", el).forEach((r) => {
+          gsap.from(r, { y: 40, opacity: 0, duration: 1, ease: "power2.out", scrollTrigger: { trigger: r, start: "top 85%" } });
+        });
+      };
+      // Each chapter builds its animations only as it nears the viewport, so a
+      // phone that never scrolls never pays for scenes it hasn't reached.
+      const scenes: Record<string, (el: Element) => void> = {
+        hero: () => {
+          if (calm) return;
+          // The canoe crosses the bay, forever.
+          gsap.fromTo(".canoe", { x: "-30vw" }, { x: "110vw", duration: 38, ease: "none", repeat: -1 });
+          gsap.to(".canoe-bob", { y: -5, rotate: -2, duration: 2.2, yoyo: true, repeat: -1, ease: "sine.inOut" });
+        },
+        story: (el) => {
+          reveal(el);
+          if (calm) return;
+          // Shell valuables circle the ring in opposite directions.
+          gsap.utils.toArray<SVGGElement>(".necklace", el).forEach((n, i) => {
+            gsap
+              .to(n, { motionPath: { path: "#kula-outer", align: "#kula-outer", alignOrigin: [0.5, 0.5] }, duration: 16, repeat: -1, ease: "none" })
+              .progress(i / 3);
+          });
+          gsap.utils.toArray<SVGGElement>(".armband", el).forEach((n, i) => {
+            gsap
+              .to(n, {
+                motionPath: { path: "#kula-inner", align: "#kula-inner", alignOrigin: [0.5, 0.5], start: 1, end: 0 },
+                duration: 18,
+                repeat: -1,
+                ease: "none",
+              })
+              .progress(i / 3 + 1 / 6);
+          });
+        },
+        names: (el) => {
+          reveal(el);
+          if (calm) return;
+          gsap.from(gsap.utils.toArray(".name-tag", el), {
+            opacity: 0,
+            y: -24,
+            rotate: (i: number) => (i % 2 ? 12 : -12),
+            stagger: 0.25,
+            duration: 0.9,
+            ease: "back.out(2)",
+            scrollTrigger: { trigger: el, start: "top 70%" },
+          });
+        },
+        night: (el) => {
+          // Night falls as you scroll into the present.
+          ScrollTrigger.create({
+            trigger: el,
+            start: "top 70%",
+            onEnter: () => setSea({ mood: "night", snow: true, horizon: 0.58 }),
+            onLeaveBack: () => setSea({ mood: "dusk", snow: false, horizon: 0.64 }),
+          });
+          reveal(el);
+          if (calm) return;
+          const lights = { trigger: el, start: "top 55%" };
+          // Windows light one by one.
+          gsap.fromTo(".village .window", { fill: "#1b2733" }, { fill: "#F4B860", stagger: 0.18, duration: 0.4, scrollTrigger: lights });
+          gsap.fromTo(".village .window-glow", { opacity: 0 }, { opacity: 1, stagger: 0.18, duration: 0.6, scrollTrigger: lights });
+          // The title draws itself in ribbon.
+          const title = { trigger: "#title", start: "top 75%" };
+          gsap.fromTo(".ribbon-draw", { drawSVG: "0%" }, { drawSVG: "100%", duration: 2.2, ease: "power2.inOut", stagger: 0.2, scrollTrigger: title });
+          gsap.from(".title-word", { opacity: 0, y: 30, stagger: 0.15, duration: 1, ease: "power3.out", scrollTrigger: title });
+        },
+        how: (el) => reveal(el),
+      };
+      const ctx = gsap.context(() => {}, root);
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (!e.isIntersecting) continue;
+            io.unobserve(e.target);
+            const name = (e.target as HTMLElement).dataset.scene!;
+            const build = () => ctx.add(() => scenes[name]?.(e.target));
+            if ("requestIdleCallback" in window) window.requestIdleCallback(build, { timeout: 600 });
+            else build();
+          }
+        },
+        { rootMargin: "0px 0px 20% 0px" },
+      );
+      root.current?.querySelectorAll("[data-scene]").forEach((el) => io.observe(el));
+      teardown = () => {
+        io.disconnect();
+        ctx.revert();
+      };
     };
-    // Each chapter builds its animations only as it nears the viewport, so a
-    // phone that never scrolls never pays for scenes it hasn't reached.
-    const scenes: Record<string, (el: Element) => void> = {
-      hero: () => {
-        if (calm) return;
-        // The canoe crosses the bay, forever.
-        gsap.fromTo(".canoe", { x: "-30vw" }, { x: "110vw", duration: 38, ease: "none", repeat: -1 });
-        gsap.to(".canoe-bob", { y: -5, rotate: -2, duration: 2.2, yoyo: true, repeat: -1, ease: "sine.inOut" });
-      },
-      story: (el) => {
-        reveal(el);
-        if (calm) return;
-        // Shell valuables circle the ring in opposite directions.
-        gsap.utils.toArray<SVGGElement>(".necklace", el).forEach((n, i) => {
-          gsap
-            .to(n, { motionPath: { path: "#kula-outer", align: "#kula-outer", alignOrigin: [0.5, 0.5] }, duration: 16, repeat: -1, ease: "none" })
-            .progress(i / 3);
-        });
-        gsap.utils.toArray<SVGGElement>(".armband", el).forEach((n, i) => {
-          gsap
-            .to(n, {
-              motionPath: { path: "#kula-inner", align: "#kula-inner", alignOrigin: [0.5, 0.5], start: 1, end: 0 },
-              duration: 18,
-              repeat: -1,
-              ease: "none",
-            })
-            .progress(i / 3 + 1 / 6);
-        });
-      },
-      names: (el) => {
-        reveal(el);
-        if (calm) return;
-        gsap.from(gsap.utils.toArray(".name-tag", el), {
-          opacity: 0,
-          y: -24,
-          rotate: (i: number) => (i % 2 ? 12 : -12),
-          stagger: 0.25,
-          duration: 0.9,
-          ease: "back.out(2)",
-          scrollTrigger: { trigger: el, start: "top 70%" },
-        });
-      },
-      night: (el) => {
-        // Night falls as you scroll into the present.
-        ScrollTrigger.create({
-          trigger: el,
-          start: "top 70%",
-          onEnter: () => setSea({ mood: "night", snow: true, horizon: 0.58 }),
-          onLeaveBack: () => setSea({ mood: "dusk", snow: false, horizon: 0.64 }),
-        });
-        reveal(el);
-        if (calm) return;
-        const lights = { trigger: el, start: "top 55%" };
-        // Windows light one by one.
-        gsap.fromTo(".village .window", { fill: "#1b2733" }, { fill: "#F4B860", stagger: 0.18, duration: 0.4, scrollTrigger: lights });
-        gsap.fromTo(".village .window-glow", { opacity: 0 }, { opacity: 1, stagger: 0.18, duration: 0.6, scrollTrigger: lights });
-        // The title draws itself in ribbon.
-        const title = { trigger: "#title", start: "top 75%" };
-        gsap.fromTo(".ribbon-draw", { drawSVG: "0%" }, { drawSVG: "100%", duration: 2.2, ease: "power2.inOut", stagger: 0.2, scrollTrigger: title });
-        gsap.from(".title-word", { opacity: 0, y: 30, stagger: 0.15, duration: 1, ease: "power3.out", scrollTrigger: title });
-      },
-      how: (el) => reveal(el),
-    };
-    const ctx = gsap.context(() => {}, root);
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (!e.isIntersecting) continue;
-          io.unobserve(e.target);
-          const name = (e.target as HTMLElement).dataset.scene!;
-          const build = () => ctx.add(() => scenes[name]?.(e.target));
-          if ("requestIdleCallback" in window) window.requestIdleCallback(build, { timeout: 600 });
-          else build();
-        }
-      },
-      { rootMargin: "0px 0px 20% 0px" },
-    );
-    root.current?.querySelectorAll("[data-scene]").forEach((el) => io.observe(el));
+    const load = () => import("../lib/gsap.ts").then(start);
+    const idle = "requestIdleCallback" in window;
+    const idleId = idle ? window.requestIdleCallback(load, { timeout: 2000 }) : window.setTimeout(load, 300);
     return () => {
-      io.disconnect();
-      ctx.revert();
+      cancelled = true;
+      if (idle) window.cancelIdleCallback(idleId);
+      else clearTimeout(idleId);
+      teardown?.();
       setSea({ mood: "night", snow: true });
     };
   }, [setSea]);
