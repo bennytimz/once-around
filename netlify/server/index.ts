@@ -8,7 +8,7 @@
 import { onShutdown, onStart, upgradeWebSocket, type Config, type Context } from "@netlify/server";
 import { EngineError, GLOBAL_RING_ID, RingEngine, cleanText, type Geo } from "../../server/engine.ts";
 import { Hub, type Conn } from "../../server/hub.ts";
-import { createSaver, loadGift, loadState, saveGift } from "../../server/store.ts";
+import { createSaver, loadArchivedGifts, loadGift, loadState, saveGift } from "../../server/store.ts";
 import { allow, isUnkind, sweepBuckets, type RuleName } from "../../server/guard.ts";
 import { renderPage, setPagesBaseDir } from "../../server/pages.ts";
 import { ogGiftImage, ogHomeImage, setOgBaseDir } from "../../server/og.ts";
@@ -56,6 +56,13 @@ function boot(): Promise<void> {
     // Catch up: drift anything whose deadline passed while the server slept.
     engine.tide();
     engine.prune();
+    // Echoes: rebuild the record of real Global Ring homecomings from the archive.
+    const archived = await loadArchivedGifts().catch((err) => {
+      console.error("[boot] could not read archived gifts", err);
+      return [];
+    });
+    const added = engine.backfillEchoes([...Object.values(engine.state.gifts), ...archived]);
+    if (added) console.log(`[boot] ${added} past journeys added to the echoes`);
     saver.schedule();
     const gifts = Object.keys(engine.state.gifts).length;
     console.log(`[boot] the sea is awake: ${Object.keys(engine.state.rings).length} rings, ${gifts} live gifts`);

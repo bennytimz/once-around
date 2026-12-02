@@ -88,6 +88,28 @@ export interface TickerWish {
   at: number;
 }
 
+/** One stop of a past journey, as shown in an echo. */
+export interface EchoStop {
+  name: string;
+  country: string;
+  countryCode: string;
+  wish: string | null; // null = sailed past quietly
+}
+
+/**
+ * A Global Ring journey that really came home, kept so an empty sea can show
+ * "past journeys". The secret note inside the box and the gift link are never
+ * included: those belong to the recipient.
+ */
+export interface Echo {
+  id: string;
+  ribbon: Ribbon;
+  fromName: string;
+  toName: string;
+  arrivedAt: number;
+  stops: EchoStop[]; // the sender (harbour) first, then every stop in order
+}
+
 export interface RingSnapshot {
   ring: RingInfo;
   islands: IslandView[];
@@ -96,6 +118,8 @@ export interface RingSnapshot {
   leaders: LeaderEntry[];
   /** Global Ring only: the latest wishes, newest first, for the ticker. */
   ticker: TickerWish[];
+  /** Global Ring only: recent journeys that really came home, newest first. */
+  echoes: Echo[];
   you: string | null; // your island id in this ring
   now: number; // server clock, for skew correction
 }

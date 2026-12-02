@@ -358,3 +358,65 @@ describe("finale", () => {
     expect(ring.finale?.index).toBe(1);
   });
 });
+
+describe("echoes (past journeys)", () => {
+  function homecoming(h: ReturnType<typeof setup>, toName = "Grandma") {
+    const cids = Array.from({ length: 15 }, (_, i) => `e${toName}${i}`);
+    const isl = cids.map((c, i) => h.engine.joinGlobal(c, `Island ${i}`, geo()));
+    isl.forEach((i) => h.engine.connect(i.id));
+    const cidOf = (id: string) => cids[isl.findIndex((i) => i.id === id)];
+    const g = h.engine.launch(GLOBAL_RING_ID, cids[0], { ribbon: "red", toName, wish: "first", note: "a secret" });
+    let guard = 0;
+    while (g.status === "sailing" && guard++ < 20) holderWishes(h, g.id, cidOf, `wish for ${toName}`);
+    return g;
+  }
+
+  it("records a real Global Ring homecoming with its wishes, without the secret note", () => {
+    const h = setup();
+    expect(h.engine.snapshot(GLOBAL_RING_ID, null).echoes).toEqual([]);
+    const g = homecoming(h);
+    const [echo] = h.engine.snapshot(GLOBAL_RING_ID, null).echoes;
+    expect(echo.id).toBe(g.id);
+    expect(echo.toName).toBe("Grandma");
+    expect(echo.stops).toHaveLength(13); // the sender's harbour + 12 stops
+    expect(echo.stops[0].wish).toBe("first");
+    expect(echo.stops.filter((s) => s.wish).length).toBe(g.wishes.length);
+    expect(JSON.stringify(echo)).not.toContain("a secret");
+    expect(JSON.stringify(echo)).not.toContain(g.slug);
+  });
+
+  it("never records family gifts, and survives a restart", () => {
+    const h = setup();
+    const { ring, cids, islands } = family(h.engine, 3);
+    h.engine.launch(ring.id, cids[0], { ribbon: "red", toIslandId: islands[2].id, wish: "a" });
+    h.advance(30 * 60_000, 5000);
+    homecoming(h);
+    const saved: EngineState = JSON.parse(JSON.stringify(h.engine.serialize()));
+    const woke = new RingEngine({ now: () => h.t }, saved);
+    expect(woke.snapshot(GLOBAL_RING_ID, null).echoes).toHaveLength(1);
+  });
+
+  it("backfills archived gifts once, newest first", () => {
+    const h = setup();
+    const a = homecoming(h, "Sam");
+    h.advance(60_000);
+    const b = homecoming(h, "Kemi");
+    const archived: typeof a[] = JSON.parse(JSON.stringify([a, b]));
+    const fresh = new RingEngine({ now: () => h.t });
+    expect(fresh.backfillEchoes(archived)).toBe(2);
+    expect(fresh.backfillEchoes(archived)).toBe(0);
+    expect(fresh.snapshot(GLOBAL_RING_ID, null).echoes.map((e) => e.toName)).toEqual(["Kemi", "Sam"]);
+  });
+});
+
+describe("echoes skip test islands", () => {
+  it("a journey launched from a test island never becomes an echo", () => {
+    const h = setup();
+    const a = h.engine.joinGlobal("a", "Ayomide (test)", geo());
+    h.engine.connect(a.id);
+    const g = h.engine.launch(GLOBAL_RING_ID, "a", { ribbon: "gold", toName: "Sam", wish: "hello" });
+    h.advance(TIMING.becalmedMaxMs + 2000, 60_000);
+    expect(g.status).toBe("arrived");
+    expect(h.engine.snapshot(GLOBAL_RING_ID, null).echoes).toEqual([]);
+  });
+});

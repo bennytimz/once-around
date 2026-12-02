@@ -41,3 +41,12 @@ A running record of judgement calls made while building Once Around, with the re
 - **Music:** a recording of a carol carries its own copyright even when the tune is public domain. So the bed is our own synthesised music-box *Silent Night* (Gruber, 1818), mastered to -28 LUFS. The voice is at -16 LUFS.
 - **Footage is real use of the live app:** one family table (Mum on the TV; Dad, Tobi and Ada on phones; the elves practising), captured with the DevTools screencast. The Global Ring shots use islands named "Test sailor 1–3" and "Ayomide (test)". No bots appear as real people.
 - **Rendering on 8 GB:** `video/scripts/render.mjs` renders 30 s video-only segments at concurrency 1 with a 512 MB video cache, plus one WAV soundtrack, then joins them losslessly. It resumes after a crash. Run segments in the foreground with `--only=N`.
+
+## Echoes on an empty sea
+
+- When no gift is at sea, the Global Ring replays **past journeys**. These are faint, slow replays of Global Ring gifts that really came home, with their real wish tags fading in and out. They are labelled "Past journey · not live". The line above says no one is sailing and invites you to launch one.
+- **Source:** every homecoming is already archived in Blobs (`gift/<slug>`). The engine also keeps a compact list of the newest 12 in its saved state (`echoes`), and on boot it backfills that list from the archive.
+- **Only Global Ring gifts.** Family tables are private and joined by invitation, so their wishes never appear on the public sea.
+- **What an echo carries:** names, places and wishes, which were already public on the Global Ring ticker. It never carries the secret note inside the box or the gift link; those belong to the recipient.
+- **Test islands are excluded.** Journeys that touch an island named "… (test)" or "Test sailor …" (ours, from recording the video) never become echoes. Replaying our own seeded activity would be fake activity.
+- If no real journey has come home yet, the sea says so honestly ("The sea is calm tonight…"). We never invent an echo.

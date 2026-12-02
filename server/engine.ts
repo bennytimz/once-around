@@ -4,6 +4,8 @@
 import { createHash, randomBytes } from "node:crypto";
 import type {
   Delivery,
+  Echo,
+  EchoStop,
   FamilyPhase,
   GiftStatus,
   GiftView,
@@ -108,7 +110,14 @@ export interface EngineState {
   rings: Record<string, Ring>;
   islands: Record<string, Island>;
   gifts: Record<string, Gift>;
+  /** Global Ring homecomings, newest first (see Echo). */
+  echoes?: Echo[];
 }
+
+export const MAX_ECHOES = 12;
+
+/** Islands we lit ourselves for testing and recording are named so; their journeys never become echoes. */
+export const isTestName = (name: string) => /\(test\)\s*$/i.test(name) || /^test sailor\b/i.test(name);
 
 export class EngineError extends Error {
   status: number;
@@ -624,7 +633,31 @@ export class RingEngine {
       countries,
     });
     this.hooks.onArrive?.(gift, this.journey(gift, now));
+    this.recordEcho(gift, now);
     this.changed(ring.id);
+  }
+
+  /** Add any arrived Global Ring gifts (live or archived) missing from the echoes. */
+  backfillEchoes(gifts: Gift[], now = this.now()): number {
+    let n = 0;
+    for (const g of gifts) if (this.recordEcho(g, now)) n++;
+    if (n) this.changed(GLOBAL_RING_ID);
+    return n;
+  }
+
+  /** Keep a compact, public record of a Global Ring journey that came home. */
+  recordEcho(gift: Gift, now = this.now()): boolean {
+    if (gift.ringId !== GLOBAL_RING_ID) return false;
+    const j = this.journey(gift, now);
+    if (j.status !== "arrived" || j.sealed || j.arrivedAt === null) return false;
+    const echoes = (this.state.echoes ??= []);
+    if (echoes.some((e) => e.id === gift.id)) return false;
+    if ([j.harbour, ...j.stops].some((st) => isTestName(st.name)) || isTestName(gift.fromName)) return false;
+    const stop = (st: JourneyStop): EchoStop => ({ name: st.name, country: st.country, countryCode: st.countryCode, wish: st.wish?.text ?? null });
+    echoes.push({ id: gift.id, ribbon: gift.ribbon, fromName: gift.fromName, toName: gift.toName, arrivedAt: j.arrivedAt, stops: [stop(j.harbour), ...j.stops.map(stop)] });
+    echoes.sort((a, b) => b.arrivedAt - a.arrivedAt);
+    echoes.length = Math.min(echoes.length, MAX_ECHOES);
+    return echoes.some((e) => e.id === gift.id);
   }
 
   private checkKula(gift: Gift, island: Island) {
@@ -658,6 +691,7 @@ export class RingEngine {
         if (gift.deliverAt !== null && now >= gift.deliverAt) {
           gift.status = "arrived";
           this.hooks.onArrive?.(gift, this.journey(gift, now));
+          this.recordEcho(gift, now);
           this.changed(gift.ringId);
         }
         continue;
@@ -888,6 +922,7 @@ export class RingEngine {
                 at: w.at,
               }))
           : [],
+      echoes: ring.kind === "global" ? (this.state.echoes ?? []) : [],
       you: you?.id ?? null,
       now,
     };

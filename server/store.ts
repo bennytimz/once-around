@@ -2,7 +2,7 @@
 // local JSON file as a fallback when no Blobs environment is available.
 
 import { getStore } from "@netlify/blobs";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { EngineState, Gift } from "./engine.ts";
 
@@ -13,6 +13,8 @@ interface Backend {
   name: string;
   getJSON<T>(key: string): Promise<T | null>;
   setJSON(key: string, value: unknown): Promise<void>;
+  /** Keys under a prefix. */
+  keys(prefix: string): Promise<string[]>;
 }
 
 function blobsBackend(): Backend {
@@ -24,6 +26,11 @@ function blobsBackend(): Backend {
     },
     async setJSON(key: string, value: unknown) {
       await store.setJSON(key, value);
+    },
+    async keys(prefix: string) {
+      const out: string[] = [];
+      for await (const page of store.list({ prefix, paginate: true })) for (const b of page.blobs) out.push(b.key);
+      return out;
     },
   };
 }
@@ -43,6 +50,11 @@ function fileBackend(): Backend {
     async setJSON(key: string, value: unknown) {
       await mkdir(dir, { recursive: true });
       await writeFile(file(key), JSON.stringify(value));
+    },
+    async keys(prefix: string) {
+      const safe = prefix.replace(/[^a-zA-Z0-9_-]/g, "_");
+      const names = await readdir(dir).catch(() => [] as string[]);
+      return names.filter((n) => n.startsWith(safe) && n.endsWith(".json")).map((n) => prefix + n.slice(safe.length, -5));
     },
   };
 }
@@ -80,6 +92,14 @@ export async function saveGift(gift: Gift): Promise<void> {
 export async function loadGift(slug: string): Promise<Gift | null> {
   if (!/^[A-Za-z0-9_-]{4,16}$/.test(slug)) return null;
   return (await pick()).getJSON<Gift>(giftKey(slug));
+}
+
+/** Every archived homecoming, read back from Blobs (at most `max`). */
+export async function loadArchivedGifts(max = 200): Promise<Gift[]> {
+  const b = await pick();
+  const keys = (await b.keys("gift/")).slice(0, max);
+  const gifts = await Promise.all(keys.map((k) => b.getJSON<Gift>(k).catch(() => null)));
+  return gifts.filter((g): g is Gift => !!g);
 }
 
 /** Debounced write-through. `flush()` writes immediately (used on shutdown). */

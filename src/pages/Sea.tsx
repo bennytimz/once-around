@@ -10,6 +10,7 @@ import { RingScene, type KulaBurst } from "../components/RingScene.tsx";
 import { HeldGift } from "../components/HeldGift.tsx";
 import { Loading, Toasts, useNow, useSea, useToasts } from "../components/ui.tsx";
 import { countryStamp } from "../components/WishTag.tsx";
+import { Echoes } from "../components/Echoes.tsx";
 import s from "./Sea.module.css";
 
 export default function Sea() {
@@ -52,6 +53,8 @@ export default function Sea() {
   const ticker = mergeTicker(live, snap.ticker);
   const st = snap.stats;
   const empty = snap.gifts.length === 0;
+  // Nobody sailing: replay real journeys that already came home, clearly labelled as the past.
+  const echoes = st.giftsAtSea === 0 ? (snap.echoes ?? []) : [];
 
   return (
     <div className={s.root}>
@@ -71,12 +74,18 @@ export default function Sea() {
             <b>{st.giftsHome}</b> home so far
           </span>
         </p>
+        {echoes.length > 0 && (
+          <p className={s.echoNote}>
+            No one is sailing right now. Here are journeys that already made it home. <Link href="/launch">Launch one</Link> to wake the sea.
+          </p>
+        )}
       </section>
 
       <div className={s.layout}>
         <section className={s.scene} aria-label="The Global Ring">
           <RingScene snap={snap} serverNow={serverNow} kulas={kulas} onKulaDone={(k) => setKulas((v) => v.filter((x) => x.key !== k))} />
-          {empty && (
+          {echoes.length > 0 && <Echoes echoes={echoes} now={serverNow()} />}
+          {empty && echoes.length === 0 && (
             <div className={s.calm}>
               <p className="display">The sea is calm tonight…</p>
               <p className="muted">Light your island and launch the first gift.</p>
