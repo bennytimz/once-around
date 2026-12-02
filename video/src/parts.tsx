@@ -177,7 +177,7 @@ export function Title({ big, sub, url, align = "left", vertical = false }: { big
   return (
     <div style={{ textAlign: align, color: C.cream }}>
       <div style={{ fontFamily: "Fraunces", fontWeight: 600, fontSize: vertical ? 120 : 132, lineHeight: 1, textShadow: "0 6px 40px rgb(0 0 0 / 0.5)", ...a(0) }}>{big}</div>
-      {sub && <div style={{ fontFamily: "Fraunces", fontStyle: "italic", fontWeight: 400, fontSize: vertical ? 48 : 52, color: C.amber, marginTop: 18, ...a(10) }}>{sub}</div>}
+      {sub && <div style={{ fontFamily: "Fraunces", fontStyle: "italic", fontWeight: 400, fontSize: vertical ? 46 : 52, color: C.amber, marginTop: 18, maxWidth: vertical ? 900 : undefined, marginInline: vertical ? "auto" : undefined, lineHeight: 1.2, textWrap: "balance", ...a(10) }}>{sub}</div>}
       {url && <div style={{ fontFamily: "Caveat", fontWeight: 600, fontSize: vertical ? 58 : 60, color: C.frost, marginTop: 28, ...a(20) }}>{url}</div>}
     </div>
   );

@@ -179,14 +179,14 @@ export const VERTICAL: Scene[] = [
   { id: "s04-wrap", pad: 0.1, render: (len) => <Footage src="family-dad.mp4" from={M.dad.wrap - 0.3} rate={1.4} len={len} zoom={[1.0, 1.06]} /> },
   { id: "s05-held", pad: 0.1, render: (len) => <Footage src="family-ada.mp4" from={50} len={len} zoom={[1.0, 1.08]} origin="50% 70%" /> },
   { id: "s06-kula", pad: 0.1, render: (len) => <Footage src="family-tv.mp4" from={M.tv.elves + 3} len={len} zoom={[1.0, 1.35]} position="12% 50%" origin="30% 55%" /> },
-  { id: "s08-finale", pad: 0.1, render: (len) => <Footage src="family-tv.mp4" from={M.tv.finale + 0.4} rate={1.35} len={len} zoom={[1.0, 1.08]} position="50% 50%" /> },
+  { id: "s08-finale", pad: 0.1, render: (len) => <Footage src="family-tv.mp4" from={M.tv.finale + 2.5} rate={1.35} len={len} zoom={[1.0, 1.08]} position="50% 50%" /> },
   {
     id: "s11-outro",
     pad: 0.6,
     render: (len) => (
       <>
         <Footage src="gift.mp4" from={M.gift.pull + 5} rate={1.4} len={len} zoom={[1.0, 1.06]} />
-        <AbsoluteFill style={{ background: "linear-gradient(rgb(7 18 31 / 0.92) 0%, rgb(7 18 31 / 0.6) 40%, transparent 60%)" }} />
+        <AbsoluteFill style={{ background: "linear-gradient(rgb(7 18 31 / 0.97) 0%, rgb(7 18 31 / 0.94) 32%, transparent 52%)" }} />
         <AbsoluteFill style={{ alignItems: "center", paddingTop: 220 }}>
           <Title big="Once Around" sub="Never kept. Always passed on." url="once-around.netlify.app" align="center" vertical />
         </AbsoluteFill>
