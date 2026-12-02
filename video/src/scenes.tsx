@@ -9,6 +9,13 @@ export interface Scene {
   render: (len: number) => ReactNode;
 }
 
+/** Darkens the shot from `at` seconds so a title can sit on top. */
+function Dim({ at }: { at: number }) {
+  const f = useCurrentFrame();
+  const o = interpolate(f, [at * FPS, at * FPS + 12], [0, 0.72], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  return <AbsoluteFill style={{ background: C.deep, opacity: o }} />;
+}
+
 export const sceneLen = (s: Scene, voIn = VO_IN) => voIn + DUR[s.id] + s.pad;
 
 /** The landscape cut: about two minutes twenty. */
@@ -31,8 +38,8 @@ export const DEMO: Scene[] = [
     render: (len) => (
       <>
         <Footage src="landing.mp4" from={64} len={len} zoom={[1.06, 1.0]} origin="50% 30%" />
-        <AbsoluteFill style={{ background: "linear-gradient(transparent 45%, rgb(7 18 31 / 0.8))" }} />
-        <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 190 }}>
+        <Dim at={3.0} />
+        <AbsoluteFill style={{ justifyContent: "center", alignItems: "center" }}>
           <Sequence from={Math.round(3.2 * FPS)} layout="none">
             <Title big="Once Around" sub="a gift that sails the world before it reaches you" align="center" />
           </Sequence>
@@ -47,7 +54,7 @@ export const DEMO: Scene[] = [
       <>
         <Footage src="family-tv.mp4" from={M.tv.joins - 0.4} len={len} zoom={[1.0, 1.05]} origin="40% 50%" />
         <Phone src="family-dad.mp4" from={M.dad.wrap - 14.4} height={720} x={70} y={260} len={len} tilt={-3} />
-        <Label x={1330} y={960} delay={1}>
+        <Label x={1330} y={820} delay={1}>
           TV: Mum · phones: Dad, Tobi, Ada
         </Label>
       </>
@@ -109,14 +116,14 @@ export const DEMO: Scene[] = [
     render: (len) => (
       <>
         <Sequence durationInFrames={Math.round(6.5 * FPS)}>
-          <Footage src="sea.mp4" from={5} len={6.5} zoom={[1.0, 1.08]} origin="30% 50%" />
+          <Footage src="sea.mp4" from={8.5} len={6.5} zoom={[1.0, 1.08]} origin="30% 50%" />
         </Sequence>
         <Sequence from={Math.round(6.5 * FPS)}>
           <FadeIn frames={8}>
             <Footage src="sea.mp4" from={36} len={len - 6.5} zoom={[1.05, 1.15]} origin="40% 55%" />
           </FadeIn>
         </Sequence>
-        <Label x={1420} y={960} delay={1}>
+        <Label x={1220} y={830} delay={1}>
           test islands, labelled as tests
         </Label>
       </>
@@ -128,7 +135,7 @@ export const DEMO: Scene[] = [
     render: (len) => (
       <>
         <Sequence durationInFrames={Math.round(9.5 * FPS)}>
-          <Still src="primitive.png" len={9.5} zoom={[1.0, 1.1]} origin="45% 45%" />
+          <Still src="primitive.png" len={9.5} zoom={[0.98, 1.06]} origin="45% 45%" />
         </Sequence>
         <Sequence from={Math.round(9.5 * FPS)}>
           <FadeIn frames={8}>
@@ -160,6 +167,7 @@ export const VERTICAL: Scene[] = [
     render: (len) => (
       <>
         <Footage src="landing.mp4" from={64} len={len} zoom={[1.08, 1.0]} position="50% 50%" />
+        <Dim at={3.0} />
         <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", paddingBottom: 200 }}>
           <Sequence from={Math.round(3.2 * FPS)} layout="none">
             <Title big="Once Around" sub="a gift that sails the world before it reaches you" align="center" vertical />
