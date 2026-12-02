@@ -138,7 +138,7 @@ export interface RingSnapshot {
 
 export type RingEvent =
   | { kind: "launch"; giftId: string; ribbon: Ribbon; fromName: string; toName: string; country: string }
-  | { kind: "wish"; giftId: string; ribbon: Ribbon; islandName: string; country: string; countryCode: string; text: string | null; toName: string }
+  | { kind: "wish"; giftId: string; ribbon: Ribbon; islandName: string; country: string; countryCode: string; text: string | null; toName: string; spirit?: boolean }
   | { kind: "drift"; giftId: string; islandName: string }
   | { kind: "land"; giftId: string; islandId: string }
   | { kind: "kula"; islandId: string; islandName: string; redId: string; goldId: string }

@@ -639,6 +639,7 @@ export class RingEngine {
       countryCode: island.countryCode,
       text: ring.kind === "global" ? text : null,
       toName: gift.toName,
+      ...(island.spirit ? { spirit: true } : {}),
     });
     this.advance(gift, now);
     this.changed(gift.ringId);

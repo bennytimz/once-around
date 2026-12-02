@@ -25,7 +25,7 @@ export default function Sea() {
 
   useRingEvent(ring, (ev: RingEvent) => {
     if (ev.kind === "wish" && ev.text) {
-      setLive((v) => [{ islandName: ev.islandName, country: ev.country, countryCode: ev.countryCode, text: ev.text!, toName: ev.toName, ribbon: ev.ribbon, at: Date.now() }, ...v].slice(0, 14));
+      setLive((v) => [{ islandName: ev.islandName, country: ev.country, countryCode: ev.countryCode, text: ev.text!, toName: ev.toName, ribbon: ev.ribbon, at: Date.now(), spirit: ev.spirit }, ...v].slice(0, 14));
     }
     if (ev.kind === "kula") {
       setKulas((k) => [...k, { key: `${ev.redId}:${ev.goldId}`, islandId: ev.islandId }]);
