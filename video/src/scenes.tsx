@@ -132,7 +132,7 @@ export const DEMO: Scene[] = [
         </Sequence>
         <Sequence durationInFrames={Math.round(10.7 * FPS)}>
           <Label x={90} y={150} delay={1}>
-            Night Sailors: spirits, labelled as spirits
+            Night Sailors keep the sea alive — even at 3am
           </Label>
         </Sequence>
       </>
