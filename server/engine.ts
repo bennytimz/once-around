@@ -637,6 +637,37 @@ export class RingEngine {
     this.changed(ring.id);
   }
 
+  /**
+   * Remove specific Global Ring islands and gifts (and with them their ticker
+   * wishes and renown). Family rings are never touched. Idempotent.
+   */
+  purgeGlobal(islandIds: readonly string[], giftIds: readonly string[]): { islands: number; gifts: number } {
+    const ring = this.ensureGlobalRing();
+    let gifts = 0;
+    let islands = 0;
+    for (const id of giftIds) {
+      const g = this.state.gifts[id];
+      if (g && g.ringId === GLOBAL_RING_ID) {
+        this.dropGift(g);
+        gifts++;
+      }
+    }
+    const drop = new Set(islandIds.filter((id) => this.state.islands[id]?.ringId === GLOBAL_RING_ID));
+    for (const id of drop) {
+      delete this.state.islands[id];
+      this.connections.delete(id);
+      this.presentCache.delete(id);
+      islands++;
+    }
+    ring.islandIds = ring.islandIds.filter((id) => !drop.has(id));
+    this.state.echoes = (this.state.echoes ?? []).filter((e) => !giftIds.includes(e.id));
+    if (gifts || islands) {
+      this.reindex();
+      this.changed(GLOBAL_RING_ID);
+    }
+    return { islands, gifts };
+  }
+
   /** Add any arrived Global Ring gifts (live or archived) missing from the echoes. */
   backfillEchoes(gifts: Gift[], now = this.now()): number {
     let n = 0;

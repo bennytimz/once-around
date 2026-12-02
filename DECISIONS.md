@@ -50,3 +50,10 @@ A running record of judgement calls made while building Once Around, with the re
 - **What an echo carries:** names, places and wishes, which were already public on the Global Ring ticker. It never carries the secret note inside the box or the gift link; those belong to the recipient.
 - **Test islands are excluded.** Journeys that touch an island named "… (test)" or "Test sailor …" (ours, from recording the video) never become echoes. Replaying our own seeded activity would be fake activity.
 - If no real journey has come home yet, the sea says so honestly ("The sea is calm tonight…"). We never invent an echo.
+
+## Clearing the test seeding (2 Dec 2026)
+
+- We removed the Global Ring seeding from recording the video: four test islands ("Ayomide (test)", "Test sailor 1–3"), one test gift (`/g/5UdeYDG0`), and with them their ticker wishes.
+- **Method:** the live server owns the state in memory and writes it back on every change and at shutdown, so editing the Blob directly would have been overwritten. Instead `server/purge.ts` lists the exact ids. On boot, `engine.purgeGlobal()` removes them. The purge is limited to the Global Ring and is idempotent, so a late shutdown flush from the old instance can't bring them back.
+- **Family tables were left as they were:** all 40 archived homecomings, including the gift links in the video. We rehearsed the purge on the backed-up state first, and every family gift came out identical.
+- **Backup:** every blob from before the purge is in `../once-around-backups/blobs-20261202T1105Z/`, outside the repo, because it holds private family wishes.

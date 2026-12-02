@@ -9,6 +9,7 @@ import { onShutdown, onStart, upgradeWebSocket, type Config, type Context } from
 import { EngineError, GLOBAL_RING_ID, RingEngine, cleanText, type Geo } from "../../server/engine.ts";
 import { Hub, type Conn } from "../../server/hub.ts";
 import { createSaver, loadArchivedGifts, loadGift, loadState, saveGift } from "../../server/store.ts";
+import { PURGE_GLOBAL } from "../../server/purge.ts";
 import { allow, isUnkind, sweepBuckets, type RuleName } from "../../server/guard.ts";
 import { renderPage, setPagesBaseDir } from "../../server/pages.ts";
 import { ogGiftImage, ogHomeImage, setOgBaseDir } from "../../server/og.ts";
@@ -56,6 +57,8 @@ function boot(): Promise<void> {
     // Catch up: drift anything whose deadline passed while the server slept.
     engine.tide();
     engine.prune();
+    const purged = engine.purgeGlobal(PURGE_GLOBAL.islands, PURGE_GLOBAL.gifts);
+    if (purged.islands || purged.gifts) console.log(`[boot] cleared test seeding: ${purged.islands} islands, ${purged.gifts} gifts`);
     // Echoes: rebuild the record of real Global Ring homecomings from the archive.
     const archived = await loadArchivedGifts().catch((err) => {
       console.error("[boot] could not read archived gifts", err);

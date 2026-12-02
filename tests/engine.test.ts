@@ -420,3 +420,26 @@ describe("echoes skip test islands", () => {
     expect(h.engine.snapshot(GLOBAL_RING_ID, null).echoes).toEqual([]);
   });
 });
+
+describe("purgeGlobal", () => {
+  it("removes listed Global Ring islands and gifts, their ticker wishes, and never touches family rings", () => {
+    const h = setup();
+    const { ring } = family(h.engine, 2);
+    const a = h.engine.joinGlobal("a", "Ayomide (test)", geo());
+    const b = h.engine.joinGlobal("b", "Ben", geo());
+    h.engine.connect(a.id);
+    h.engine.connect(b.id);
+    const g = h.engine.launch(GLOBAL_RING_ID, "a", { ribbon: "red", toName: "Sam", wish: "test wish" });
+    const familyIsland = ring.islandIds[0];
+    expect(h.engine.snapshot(GLOBAL_RING_ID, null).ticker.length).toBeGreaterThan(0);
+    // A family island id in the list is ignored.
+    expect(h.engine.purgeGlobal([a.id, familyIsland], [g.id])).toEqual({ islands: 1, gifts: 1 });
+    const snap = h.engine.snapshot(GLOBAL_RING_ID, null);
+    expect(snap.islands.map((i) => i.name)).toEqual(["Ben"]);
+    expect(snap.gifts).toEqual([]);
+    expect(snap.ticker).toEqual([]);
+    expect(h.engine.giftBySlug(g.slug)).toBeNull();
+    expect(h.engine.state.islands[familyIsland]).toBeDefined();
+    expect(h.engine.purgeGlobal([a.id], [g.id])).toEqual({ islands: 0, gifts: 0 });
+  });
+});
