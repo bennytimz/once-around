@@ -1,0 +1,12 @@
+1
+00:00:00,100 --> 00:00:02,086
+Dad wraps a gift for Ada.
+
+2
+00:00:02,036 --> 00:00:06,747
+A red ribbon, the first wish, and a little secret tucked inside.
+
+3
+00:00:06,747 --> 00:00:10,063
+Then it sets sail, clockwise around the table.
+

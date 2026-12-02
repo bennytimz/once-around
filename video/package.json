@@ -1,0 +1,16 @@
+{
+  "name": "once-around-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts Demo out/once-around-demo.mp4 --concurrency=2",
+    "render:60": "remotion render src/index.ts Vertical out/once-around-60s.mp4 --concurrency=2"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.548",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.548"
+  }
+}

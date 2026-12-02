@@ -1,0 +1,189 @@
+{
+ "s01-1915": [
+  {
+   "start": 0.1,
+   "end": 7.626,
+   "text": "In 1915, in the islands of Milne Bay, people paddled across open sea to give away a necklace."
+  },
+  {
+   "start": 7.576,
+   "end": 12.115,
+   "text": "Red shell necklaces travelled clockwise around a ring of islands."
+  },
+  {
+   "start": 12.115,
+   "end": 14.734,
+   "text": "White armbands travelled the other way."
+  },
+  {
+   "start": 14.734,
+   "end": 16.26,
+   "text": "Nobody kept them."
+  },
+  {
+   "start": 16.26,
+   "end": 18.313,
+   "text": "They were always passed on."
+  }
+ ],
+ "s02-title": [
+  {
+   "start": 0.1,
+   "end": 3.218,
+   "text": "This Christmas, we brought that idea back."
+  },
+  {
+   "start": 3.168,
+   "end": 8.444,
+   "text": "This is Once Around: a gift that sails the world before it reaches you."
+  }
+ ],
+ "s03-table": [
+  {
+   "start": 0.1,
+   "end": 2.968,
+   "text": "After dinner, put the table on the TV."
+  },
+  {
+   "start": 2.918,
+   "end": 5.51,
+   "text": "Everyone scans the code with their phone."
+  },
+  {
+   "start": 5.51,
+   "end": 9.944,
+   "text": "Mum hosts, and Dad, Tobi and Ada join in seconds."
+  },
+  {
+   "start": 9.944,
+   "end": 11.247,
+   "text": "No accounts."
+  },
+  {
+   "start": 11.247,
+   "end": 12.642,
+   "text": "No downloads."
+  }
+ ],
+ "s04-wrap": [
+  {
+   "start": 0.1,
+   "end": 2.086,
+   "text": "Dad wraps a gift for Ada."
+  },
+  {
+   "start": 2.036,
+   "end": 6.747,
+   "text": "A red ribbon, the first wish, and a little secret tucked inside."
+  },
+  {
+   "start": 6.747,
+   "end": 10.063,
+   "text": "Then it sets sail, clockwise around the table."
+  }
+ ],
+ "s05-held": [
+  {
+   "start": 0.1,
+   "end": 2.428,
+   "text": "Whoever it reaches can't keep it."
+  },
+  {
+   "start": 2.378,
+   "end": 5.063,
+   "text": "They tie on a wish and pass it on."
+  },
+  {
+   "start": 5.063,
+   "end": 9.984,
+   "text": "Wait too long, and the frost creeps in, and the gift drifts on by itself."
+  }
+ ],
+ "s06-kula": [
+  {
+   "start": 0.1,
+   "end": 6.547,
+   "text": "When a red gift and a gold gift land on the same island at once, that's a Kula moment."
+  },
+  {
+   "start": 6.497,
+   "end": 9.997,
+   "text": "Renown comes from giving, never from keeping."
+  }
+ ],
+ "s07-elves": [
+  {
+   "start": 0.1,
+   "end": 1.31,
+   "text": "Playing alone?"
+  },
+  {
+   "start": 1.26,
+   "end": 6.826,
+   "text": "Four clearly labelled elves will practise with you, so you can try the whole loop in under a minute."
+  }
+ ],
+ "s08-finale": [
+  {
+   "start": 0.1,
+   "end": 4.744,
+   "text": "When every gift is home, you unwrap them together on the big screen."
+  },
+  {
+   "start": 4.694,
+   "end": 11.602,
+   "text": "The ribbon unties, the paper tears, and every wish falls out, from everyone it passed through."
+  }
+ ],
+ "s09-global": [
+  {
+   "start": 0.1,
+   "end": 2.165,
+   "text": "Or sail the Global Ring."
+  },
+  {
+   "start": 2.115,
+   "end": 10.405,
+   "text": "Your gift makes twelve stops at lit islands around the world, gathering a wish at each, before it reaches the one you love."
+  },
+  {
+   "start": 10.405,
+   "end": 15.378,
+   "text": "Choose Christmas morning, and it waits, wrapped, until the twenty-fifth."
+  }
+ ],
+ "s10-server": [
+  {
+   "start": 0.1,
+   "end": 11.165,
+   "text": "It all runs on Netlify Server: one long-lived process holding every ring in memory, a tide loop keeping time for every gift, and WebSockets to every phone."
+  },
+  {
+   "start": 11.115,
+   "end": 16.839,
+   "text": "It writes through to Netlify Blobs, so it wakes from sleep exactly where the sea left off."
+  }
+ ],
+ "s11-outro": [
+  {
+   "start": 0.1,
+   "end": 1.507,
+   "text": "Once Around."
+  },
+  {
+   "start": 1.457,
+   "end": 2.694,
+   "text": "Never kept."
+  },
+  {
+   "start": 2.694,
+   "end": 4.247,
+   "text": "Always passed on."
+  },
+  {
+   "start": 4.247,
+   "end": 8.115,
+   "text": "Start a ring tonight, at once-around dot netlify dot app."
+  }
+ ]
+}

@@ -13,3 +13,6 @@ video/.remotion
 *.log
 .DS_Store
 video/tmp/
+video/out/*.mp4
+video/out/*.gif
+video/public/music/*.wav

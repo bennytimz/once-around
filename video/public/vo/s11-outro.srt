@@ -1,0 +1,16 @@
+1
+00:00:00,100 --> 00:00:01,507
+Once Around.
+
+2
+00:00:01,457 --> 00:00:02,694
+Never kept.
+
+3
+00:00:02,694 --> 00:00:04,247
+Always passed on.
+
+4
+00:00:04,247 --> 00:00:08,115
+Start a ring tonight, at once-around dot netlify dot app.
+

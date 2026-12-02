@@ -1,0 +1,8 @@
+1
+00:00:00,100 --> 00:00:11,165
+It all runs on Netlify Server: one long-lived process holding every ring in memory, a tide loop keeping time for every gift, and WebSockets to every phone.
+
+2
+00:00:11,115 --> 00:00:16,839
+It writes through to Netlify Blobs, so it wakes from sleep exactly where the sea left off.
+
