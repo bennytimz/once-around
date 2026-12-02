@@ -1,0 +1,13 @@
+{
+  "name": "Once Around",
+  "short_name": "Once Around",
+  "description": "A gift that sails the world before it reaches you. Inspired by the Kula Ring.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B1A2B",
+  "theme_color": "#0B1A2B",
+  "icons": [
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

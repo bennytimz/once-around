@@ -21,3 +21,8 @@ A running record of judgement calls made while building Once Around, with the re
 - **Christmas-morning delivery.** The server withholds the wishes and the inside note until 25 Dec 00:00 in the earliest time zone (UTC+14, i.e. 24 Dec 10:00 UTC). The page then counts down to the viewer's own local midnight. The option is offered only before Christmas.
 - **Wish texts.** On the Global Ring, wishes are public as they're written (they feed the ticker). On a Family Ring, the table screen shows that a wish was added but not its text, so the finale stays a surprise. The current holder can read the earlier tags on the gift they hold, like the stories carried by a Kula valuable.
 - **Elves** exist only in Family Rings, only when the host taps "Practice with the elves", and are always labelled as elves. They never appear on the Global Ring.
+
+## Hosting
+
+- **Netlify project:** `once-around` on *bennytimz's team* (Free plan), https://once-around.netlify.app. Netlify Server runs on the Free plan (one `small` instance), as verified by the production smoke test (`node scripts/smoke.mjs https://once-around.netlify.app`).
+- **Visitor access.** The team default protected *every* deploy, production included, behind a Netlify login. The rules require the app to be public with no login, so the site's protection now covers non-production deploys only (`sso_login_context = non_production`). Draft and preview URLs remain private.
