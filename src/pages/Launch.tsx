@@ -41,7 +41,7 @@ export default function Launch() {
             <header className={s.head}>
               <p className="eyebrow">The Global Ring</p>
               <h1>Wrap a gift for someone you love</h1>
-              <p className="muted">It will sail through twelve islands around the world before it reaches them, gathering a wish at every stop.</p>
+              <p className="muted">It will sail through up to twelve islands around the world before it reaches them, gathering a wish at every stop.</p>
             </header>
             <LaunchFlow ringId="global" ringKind="global" defaultToName={toName} onLaunched={setDone} />
           </>
