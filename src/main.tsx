@@ -1,7 +1,6 @@
 import { createRoot } from "react-dom/client";
 import { lazy, Suspense, useCallback, useState } from "react";
 import "./styles/global.css";
-import "./lib/gsap.ts";
 import { useLocation } from "./lib/router.tsx";
 import { armFirstTap } from "./lib/sound.ts";
 import { SeaCanvas } from "./components/SeaCanvas.tsx";

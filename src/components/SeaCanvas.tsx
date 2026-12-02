@@ -64,8 +64,9 @@ export function SeaCanvas({ horizon = 0.5, mood = "night", snow = true, classNam
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, w > 900 ? 1.25 : 1.5);
       w = canvas.clientWidth;
+      // The sea is soft, painterly art: 1x on phones is plenty and halves the pixels.
+      dpr = Math.min(window.devicePixelRatio || 1, w > 900 ? 1.25 : 1);
       h = canvas.clientHeight;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
@@ -226,12 +227,28 @@ export function SeaCanvas({ horizon = 0.5, mood = "night", snow = true, classNam
       }
     };
 
+    // Phones get 24 fps and modest laptops 30; the sea is slow-moving anyway.
+    const frameMs = w < 900 ? 1000 / 24 : (navigator.hardwareConcurrency || 8) <= 4 ? 1000 / 30 : 0;
+    let last = 0;
     const loop = (tMs: number) => {
       if (!running) return;
-      draw(tMs);
+      if (tMs - last >= frameMs - 2) {
+        last = tMs;
+        draw(tMs);
+      }
       raf = requestAnimationFrame(loop);
     };
-    raf = requestAnimationFrame(loop);
+    // Paint the sky at once; start the motion when the page has settled.
+    draw(performance.now());
+    let started = false;
+    const begin = () => {
+      if (started || !running) return;
+      started = true;
+      raf = requestAnimationFrame(loop);
+    };
+    const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+    if (ric) ric(begin, { timeout: 1200 });
+    else setTimeout(begin, 300);
 
     const vis = () => {
       if (document.hidden) {
@@ -239,6 +256,7 @@ export function SeaCanvas({ horizon = 0.5, mood = "night", snow = true, classNam
         cancelAnimationFrame(raf);
       } else if (!running) {
         running = true;
+        started = true;
         raf = requestAnimationFrame(loop);
       }
     };

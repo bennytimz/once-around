@@ -1,5 +1,4 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { gsap } from "../lib/gsap.ts";
 import { reducedMotion } from "../lib/sound.ts";
 import type { SeaMood } from "./SeaCanvas.tsx";
 import s from "./ui.module.css";
@@ -11,7 +10,8 @@ export function Modal({ open, onClose, label, children, wide }: { open: boolean;
     const d = ref.current!;
     if (open && !d.open) {
       d.showModal();
-      if (!reducedMotion()) gsap.fromTo(d, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "back.out(1.4)" });
+      if (!reducedMotion())
+        d.animate([{ transform: "translateY(40px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 400, easing: "cubic-bezier(.34,1.56,.64,1)" });
     } else if (!open && d.open) d.close();
   }, [open]);
   return (

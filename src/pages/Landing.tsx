@@ -19,58 +19,92 @@ export default function Landing() {
   useEffect(() => {
     setSea({ horizon: 0.64, mood: "dusk", snow: false });
     const calm = reducedMotion();
-    const ctx = gsap.context(() => {
-      // Night falls as you scroll into the present.
-      ScrollTrigger.create({
-        trigger: "#night",
-        start: "top 70%",
-        onEnter: () => setSea({ mood: "night", snow: true, horizon: 0.58 }),
-        onLeaveBack: () => setSea({ mood: "dusk", snow: false, horizon: 0.64 }),
-      });
+    const reveal = (el: Element) => {
       if (calm) return;
-      gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
-        gsap.from(el, { y: 40, opacity: 0, duration: 1, ease: "power2.out", scrollTrigger: { trigger: el, start: "top 85%" } });
+      gsap.utils.toArray<HTMLElement>("[data-reveal]", el).forEach((r) => {
+        gsap.from(r, { y: 40, opacity: 0, duration: 1, ease: "power2.out", scrollTrigger: { trigger: r, start: "top 85%" } });
       });
-      // The canoe crosses the bay, forever.
-      gsap.fromTo(".canoe", { x: "-30vw" }, { x: "110vw", duration: 38, ease: "none", repeat: -1 });
-      gsap.to(".canoe-bob", { y: -5, rotate: -2, duration: 2.2, yoyo: true, repeat: -1, ease: "sine.inOut" });
-      // Shell valuables circle the ring in opposite directions.
-      gsap.utils.toArray<SVGGElement>(".necklace").forEach((el, i) => {
-        gsap
-          .to(el, { motionPath: { path: "#kula-outer", align: "#kula-outer", alignOrigin: [0.5, 0.5] }, duration: 16, repeat: -1, ease: "none" })
-          .progress(i / 3);
-      });
-      gsap.utils.toArray<SVGGElement>(".armband").forEach((el, i) => {
-        gsap
-          .to(el, { motionPath: { path: "#kula-inner", align: "#kula-inner", alignOrigin: [0.5, 0.5], start: 1, end: 0 }, duration: 18, repeat: -1, ease: "none" })
-          .progress(i / 3 + 1 / 6);
-      });
-      // Names gather along the necklace's path.
-      gsap.from(".name-tag", {
-        opacity: 0,
-        y: -24,
-        rotate: (i: number) => (i % 2 ? 12 : -12),
-        stagger: 0.25,
-        duration: 0.9,
-        ease: "back.out(2)",
-        scrollTrigger: { trigger: "#names", start: "top 70%" },
-      });
-      // Windows light one by one.
-      gsap.fromTo(
-        ".village .window",
-        { fill: "#1b2733" },
-        { fill: "#F4B860", stagger: 0.18, duration: 0.4, scrollTrigger: { trigger: "#night", start: "top 55%" } },
-      );
-      gsap.fromTo(".village .window-glow", { opacity: 0 }, { opacity: 1, stagger: 0.18, duration: 0.6, scrollTrigger: { trigger: "#night", start: "top 55%" } });
-      // The title draws itself in ribbon.
-      gsap.fromTo(
-        ".ribbon-draw",
-        { drawSVG: "0%" },
-        { drawSVG: "100%", duration: 2.2, ease: "power2.inOut", stagger: 0.2, scrollTrigger: { trigger: "#title", start: "top 75%" } },
-      );
-      gsap.from(".title-word", { opacity: 0, y: 30, stagger: 0.15, duration: 1, ease: "power3.out", scrollTrigger: { trigger: "#title", start: "top 75%" } });
-    }, root);
+    };
+    // Each chapter builds its animations only as it nears the viewport, so a
+    // phone that never scrolls never pays for scenes it hasn't reached.
+    const scenes: Record<string, (el: Element) => void> = {
+      hero: () => {
+        if (calm) return;
+        // The canoe crosses the bay, forever.
+        gsap.fromTo(".canoe", { x: "-30vw" }, { x: "110vw", duration: 38, ease: "none", repeat: -1 });
+        gsap.to(".canoe-bob", { y: -5, rotate: -2, duration: 2.2, yoyo: true, repeat: -1, ease: "sine.inOut" });
+      },
+      story: (el) => {
+        reveal(el);
+        if (calm) return;
+        // Shell valuables circle the ring in opposite directions.
+        gsap.utils.toArray<SVGGElement>(".necklace", el).forEach((n, i) => {
+          gsap
+            .to(n, { motionPath: { path: "#kula-outer", align: "#kula-outer", alignOrigin: [0.5, 0.5] }, duration: 16, repeat: -1, ease: "none" })
+            .progress(i / 3);
+        });
+        gsap.utils.toArray<SVGGElement>(".armband", el).forEach((n, i) => {
+          gsap
+            .to(n, {
+              motionPath: { path: "#kula-inner", align: "#kula-inner", alignOrigin: [0.5, 0.5], start: 1, end: 0 },
+              duration: 18,
+              repeat: -1,
+              ease: "none",
+            })
+            .progress(i / 3 + 1 / 6);
+        });
+      },
+      names: (el) => {
+        reveal(el);
+        if (calm) return;
+        gsap.from(gsap.utils.toArray(".name-tag", el), {
+          opacity: 0,
+          y: -24,
+          rotate: (i: number) => (i % 2 ? 12 : -12),
+          stagger: 0.25,
+          duration: 0.9,
+          ease: "back.out(2)",
+          scrollTrigger: { trigger: el, start: "top 70%" },
+        });
+      },
+      night: (el) => {
+        // Night falls as you scroll into the present.
+        ScrollTrigger.create({
+          trigger: el,
+          start: "top 70%",
+          onEnter: () => setSea({ mood: "night", snow: true, horizon: 0.58 }),
+          onLeaveBack: () => setSea({ mood: "dusk", snow: false, horizon: 0.64 }),
+        });
+        reveal(el);
+        if (calm) return;
+        const lights = { trigger: el, start: "top 55%" };
+        // Windows light one by one.
+        gsap.fromTo(".village .window", { fill: "#1b2733" }, { fill: "#F4B860", stagger: 0.18, duration: 0.4, scrollTrigger: lights });
+        gsap.fromTo(".village .window-glow", { opacity: 0 }, { opacity: 1, stagger: 0.18, duration: 0.6, scrollTrigger: lights });
+        // The title draws itself in ribbon.
+        const title = { trigger: "#title", start: "top 75%" };
+        gsap.fromTo(".ribbon-draw", { drawSVG: "0%" }, { drawSVG: "100%", duration: 2.2, ease: "power2.inOut", stagger: 0.2, scrollTrigger: title });
+        gsap.from(".title-word", { opacity: 0, y: 30, stagger: 0.15, duration: 1, ease: "power3.out", scrollTrigger: title });
+      },
+      how: (el) => reveal(el),
+    };
+    const ctx = gsap.context(() => {}, root);
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          io.unobserve(e.target);
+          const name = (e.target as HTMLElement).dataset.scene!;
+          const build = () => ctx.add(() => scenes[name]?.(e.target));
+          if ("requestIdleCallback" in window) window.requestIdleCallback(build, { timeout: 600 });
+          else build();
+        }
+      },
+      { rootMargin: "0px 0px 20% 0px" },
+    );
+    root.current?.querySelectorAll("[data-scene]").forEach((el) => io.observe(el));
     return () => {
+      io.disconnect();
       ctx.revert();
       setSea({ mood: "night", snow: true });
     };
@@ -81,7 +115,7 @@ export default function Landing() {
       <TopBar />
       <main>
         {/* I. 1915 */}
-        <section className={s.hero} aria-labelledby="hero-h">
+        <section className={s.hero} aria-labelledby="hero-h" data-scene="hero">
           <div className={s.dusk} aria-hidden="true">
             <DuskIslands />
             <div className={`canoe ${s.canoe}`}>
@@ -113,7 +147,7 @@ export default function Landing() {
         </section>
 
         {/* II. The ring */}
-        <section id="story" className={s.chapter} aria-labelledby="ring-h">
+        <section id="story" className={s.chapter} aria-labelledby="ring-h" data-scene="story">
           <div className={s.split}>
             <div data-reveal className={s.copy}>
               <p className="eyebrow">The Kula</p>
@@ -135,13 +169,13 @@ export default function Landing() {
         </section>
 
         {/* III. Never kept */}
-        <section id="names" className={`${s.chapter} ${s.center}`} aria-labelledby="kept-h">
+        <section id="names" className={`${s.chapter} ${s.center}`} aria-labelledby="kept-h" data-scene="names">
           <h2 id="kept-h" data-reveal className={s.big}>
             Never kept. <em>Always passed on.</em>
           </h2>
           <p data-reveal className={s.narrow}>
-            No one held a valuable for long. Most of the people it passed through would never meet one another, yet each piece carried the names and stories
-            of the people who had held it. The oldest and most renowned pieces were famous across the archipelago.
+            No one held a valuable for long. Most of the people it passed through would never meet one another, yet each piece carried the names and stories of
+            the people who had held it. The oldest and most renowned pieces were famous across the archipelago.
           </p>
           <div className={s.names} aria-hidden="true">
             {["Kiriwina", "Kitava", "Gawa", "Muyuw", "Dobu", "Tubetube"].map((n, i) => (
@@ -156,7 +190,7 @@ export default function Landing() {
         </section>
 
         {/* IV. Night falls */}
-        <section id="night" className={`${s.chapter} ${s.center}`} aria-labelledby="title-h">
+        <section id="night" className={`${s.chapter} ${s.center}`} aria-labelledby="title-h" data-scene="night">
           <svg className={`village ${s.village}`} viewBox="0 0 1000 220" aria-hidden="true">
             <ArtDefs />
             {[90, 250, 420, 580, 750, 910].map((x, i) => (
@@ -170,21 +204,35 @@ export default function Landing() {
           </p>
           <div id="title" className={s.titleWrap}>
             <svg className={s.ribbonSvg} viewBox="0 0 800 260" aria-hidden="true">
-              <path className="ribbon-draw" d="M20 200 C140 40 260 250 400 120 S660 20 780 160" stroke="#C8323C" strokeWidth="10" fill="none" strokeLinecap="round" />
-              <path className="ribbon-draw" d="M30 220 C160 90 280 270 410 150 S650 60 770 190" stroke="#D9A441" strokeWidth="6" fill="none" strokeLinecap="round" />
+              <path
+                className="ribbon-draw"
+                d="M20 200 C140 40 260 250 400 120 S660 20 780 160"
+                stroke="#C8323C"
+                strokeWidth="10"
+                fill="none"
+                strokeLinecap="round"
+              />
+              <path
+                className="ribbon-draw"
+                d="M30 220 C160 90 280 270 410 150 S650 60 770 190"
+                stroke="#D9A441"
+                strokeWidth="6"
+                fill="none"
+                strokeLinecap="round"
+              />
             </svg>
             <h2 id="title-h" className={s.title}>
               <span className="title-word">we brought</span> <span className="title-word">it back.</span>
             </h2>
           </div>
           <p data-reveal className={s.narrow}>
-            <b>Once Around</b> sends your gift the long way round. It passes through a ring of people first, and each one ties on a wish before passing it
-            on. When it finally reaches the one you love, they unwrap the whole journey.
+            <b>Once Around</b> sends your gift the long way round. It passes through a ring of people first, and each one ties on a wish before passing it on.
+            When it finally reaches the one you love, they unwrap the whole journey.
           </p>
         </section>
 
         {/* V. How it goes */}
-        <section className={s.chapter} aria-labelledby="how-h">
+        <section className={s.chapter} aria-labelledby="how-h" data-scene="how">
           <h2 id="how-h" data-reveal className="sr-only">
             How it works
           </h2>
@@ -224,8 +272,8 @@ export default function Landing() {
             </Link>
           </div>
           <p data-reveal className={s.respect}>
-            Once Around is inspired by the Kula, not a recreation of it. <Link href="/kula">Read about the real Kula Ring</Link> and the communities of
-            Milne Bay who still practise it today.
+            Once Around is inspired by the Kula, not a recreation of it. <Link href="/kula">Read about the real Kula Ring</Link> and the communities of Milne
+            Bay who still practise it today.
           </p>
         </section>
       </main>
