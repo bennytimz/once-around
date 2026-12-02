@@ -15,6 +15,8 @@ export interface Wish {
   text: string;
   at: number;
   elf?: boolean;
+  /** Written by a Night Sailor, a spirit of the Global Ring (never a person). */
+  spirit?: boolean;
 }
 
 export interface IslandView {
@@ -26,6 +28,8 @@ export interface IslandView {
   online: boolean;
   renown: number;
   isElf: boolean;
+  /** Night Sailors: the spirit's avatar glyph. */
+  spirit?: string;
   seat: number; // index in the ring order
 }
 
@@ -44,6 +48,8 @@ export interface GiftView {
   landedAt: number; // when it reaches the holder (sailedAt + sail time)
   deadlineAt: number; // absolute, server clock
   status: GiftStatus;
+  /** Launched by a Night Sailor. */
+  crew?: boolean;
   stopsTarget: number; // 0 = "once around the table"
   stops: number; // islands visited after the sender
   wishCount: number;
@@ -70,6 +76,8 @@ export interface RingStats {
   giftsAtSea: number;
   countries: number;
   giftsHome: number;
+  /** Night Sailors on the ring (spirits, not counted as islands lit). */
+  sailors: number;
 }
 
 export interface LeaderEntry {
@@ -86,6 +94,7 @@ export interface TickerWish {
   toName: string;
   ribbon: Ribbon;
   at: number;
+  spirit?: boolean;
 }
 
 /** One stop of a past journey, as shown in an echo. */
@@ -94,6 +103,7 @@ export interface EchoStop {
   country: string;
   countryCode: string;
   wish: string | null; // null = sailed past quietly
+  spirit?: boolean;
 }
 
 /**
@@ -108,6 +118,8 @@ export interface Echo {
   toName: string;
   arrivedAt: number;
   stops: EchoStop[]; // the sender (harbour) first, then every stop in order
+  /** Launched by a Night Sailor. */
+  crew?: boolean;
 }
 
 export interface RingSnapshot {
@@ -130,7 +142,7 @@ export type RingEvent =
   | { kind: "drift"; giftId: string; islandName: string }
   | { kind: "land"; giftId: string; islandId: string }
   | { kind: "kula"; islandId: string; islandName: string; redId: string; goldId: string }
-  | { kind: "arrive"; giftId: string; slug: string; toName: string; toId: string | null; fromName: string; wishCount: number; countries: number }
+  | { kind: "arrive"; giftId: string; slug: string; toName: string; toId: string | null; fromName: string; wishCount: number; countries: number; crew?: boolean }
   | { kind: "join"; islandName: string; country: string; isElf: boolean }
   | { kind: "finale"; index: number; giftId: string | null };
 
@@ -150,6 +162,7 @@ export interface JourneyStop {
   countryCode: string;
   city: string;
   isElf: boolean;
+  spirit?: string;
   wish: Wish | null; // null = sailed past quietly
 }
 

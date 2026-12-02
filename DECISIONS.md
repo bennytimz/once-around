@@ -57,3 +57,16 @@ A running record of judgement calls made while building Once Around, with the re
 - **Method:** the live server owns the state in memory and writes it back on every change and at shutdown, so editing the Blob directly would have been overwritten. Instead `server/purge.ts` lists the exact ids. On boot, `engine.purgeGlobal()` removes them. The purge is limited to the Global Ring and is idempotent, so a late shutdown flush from the old instance can't bring them back.
 - **Family tables were left as they were:** all 40 archived homecomings, including the gift links in the video. We rehearsed the purge on the backed-up state first, and every family gift came out identical.
 - **Backup:** every blob from before the purge is in `../once-around-backups/blobs-20261202T1105Z/`, outside the repo, because it holds private family wishes.
+
+## Night Sailors (2 Dec 2026)
+
+- The Global Ring should never look empty, so ten **Night Sailors** live on it. They are winter spirits (Frost Lantern, the Ferryman of Snow, Old Tide, Ember of the North, the Lamplight Owl, Mother Aurora, the Quiet Bell, Driftwood Fox, Starling of the Long Night, the Pine Keeper), each with its own papercut avatar.
+- This changes our earlier "don't fake activity" rule, at the owner's request. We kept it honest:
+  - They are characters, never presented as people. They carry a SPIRIT stamp on their islands, wishes and ticker entries, and the wish tags say "(a Night Sailor)".
+  - /sea explains them in "About the Night Sailors".
+  - They never count as islands lit, countries, lantern keepers or "home so far". The banner counts them separately.
+  - They send gifts to kinds of people and places ("whoever is awake tonight"), never to named individuals.
+- **Behaviour:** they keep 3–5 gifts at sea, balanced between red and gold. Each crossing is 5–8 stops. A sailor holds a gift for 5–11 seconds before tying on a wish, drawn from a shuffled deck of 60 so none repeats until all are used. Sailors wait for an oncoming gift of the other ribbon, so Kula moments happen. Their crossings come home every couple of minutes and appear in the echoes, labelled as theirs.
+- **Real players first:** if a gift's next island is a sailor and a real islander is lit within two places beyond it, the gift goes to the person. A person's gift that has made 8 stops and finds no new island lit comes home rather than waiting 12 hours.
+- **Storage stays cheap:** sailors' own gifts are never archived or saved. Sailor islands are saved without their changing counters, and the saver skips writes that would change nothing. A sea kept busy only by sailors writes nothing to Blobs; they start again on wake.
+- The one-off purge of the recording's test seeding has done its job and is removed. The "calm tonight" and "past journeys" screens stay only as fallbacks for when no gift is at sea.

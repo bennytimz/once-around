@@ -1,5 +1,6 @@
 // Papercut art: islands, lantern boats and wrapped gifts, as SVG.
 import type { Ribbon } from "../../shared/types.ts";
+import { SpiritFigure } from "./SpiritArt.tsx";
 
 export function seeded(str: string) {
   let h = 2166136261;
@@ -39,13 +40,15 @@ interface IslandProps {
   id: string;
   lit: boolean;
   elf?: boolean;
+  /** A Night Sailor's glyph: the island shows the spirit instead of a house. */
+  spirit?: string;
   scale?: number;
   you?: boolean;
   host?: boolean;
 }
 
 /** A cut-paper island with a tiny house whose window glows when its islander is here. */
-export function IslandArt({ id, lit, elf, scale = 1, you, host }: IslandProps) {
+export function IslandArt({ id, lit, elf, spirit, scale = 1, you, host }: IslandProps) {
   const rnd = seeded(id);
   const w = 120;
   const back = mound(rnd, w * 1.04, 34 + rnd() * 10, 8);
@@ -70,7 +73,12 @@ export function IslandArt({ id, lit, elf, scale = 1, you, host }: IslandProps) {
           <path d="M0 -22 L5 -13 L-5 -13 Z" fill="#E8EEF2" opacity=".85" />
         </g>
       ))}
-      {/* house */}
+      {spirit ? (
+        <g transform="translate(0,-8)">
+          <SpiritFigure glyph={spirit} />
+        </g>
+      ) : (
+      /* house */
       <g transform="translate(0,-26)">
         {lit && <circle cx="0" cy="2" r="30" fill="url(#windowGlow)" className="window-glow" />}
         <rect x="-12" y="-6" width="24" height="18" fill="#EFE4D2" />
@@ -85,6 +93,7 @@ export function IslandArt({ id, lit, elf, scale = 1, you, host }: IslandProps) {
         <path d="M0 -1 V8 M-5 3.5 H5" stroke={lit ? "#c27b2c" : "#2c3a46"} strokeWidth="1" />
         <path d="M-14 12 H14" stroke="rgb(0 0 0 / .2)" />
       </g>
+      )}
       {host && (
         <g transform="translate(22,-58)">
           <path d="M0 0 V26" stroke="#3b2a20" strokeWidth="2" />
@@ -140,6 +149,10 @@ export function ArtDefs() {
       <radialGradient id="lanternGlow">
         <stop offset="0" stopColor="#F4B860" stopOpacity=".7" />
         <stop offset="1" stopColor="#F4B860" stopOpacity="0" />
+      </radialGradient>
+      <radialGradient id="spiritGlow">
+        <stop offset="0" stopColor="#DCE8F0" stopOpacity=".38" />
+        <stop offset="1" stopColor="#DCE8F0" stopOpacity="0" />
       </radialGradient>
       <radialGradient id="homeGlow">
         <stop offset="0" stopColor="#FCE3B0" stopOpacity=".9" />

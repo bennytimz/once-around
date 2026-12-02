@@ -359,7 +359,7 @@ export function Unwrap({ journey: j, theatre, autoStart, onFinished, actions }: 
             <path ref={routePath} d={routeD} fill="none" stroke={rib} strokeWidth="4" strokeLinecap="round" />
             {stopPts.slice(0, stops.length).map((p, i) => (
               <g key={i} className="unwrap-stop" transform={`translate(${p.x},${p.y - 6})`}>
-                <IslandArt id={stops[i].islandId} lit elf={stops[i].isElf} scale={stops.length > 9 ? 0.34 : 0.45} />
+                <IslandArt id={stops[i].islandId} lit elf={stops[i].isElf} spirit={stops[i].spirit} scale={stops.length > 9 ? 0.34 : 0.45} />
                 <text y="26" textAnchor="middle" className={s.mapLabel} fontSize={stops.length > 9 ? 14 : 17}>
                   {stops.length > 9 ? stops[i].countryCode || "·" : stops[i].name.slice(0, 12)}
                 </text>
@@ -393,6 +393,7 @@ export function Unwrap({ journey: j, theatre, autoStart, onFinished, actions }: 
                     countryCode: st.countryCode,
                     city: st.city,
                     elf: st.isElf,
+                    spirit: !!st.spirit,
                   }}
                   quiet={!st.wish}
                   rot={((i * 37) % 7) - 3}

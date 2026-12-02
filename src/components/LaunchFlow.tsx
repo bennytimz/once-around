@@ -195,7 +195,7 @@ export function LaunchFlow({ ringId, ringKind, members = [], defaultToName = "",
             <div className={s.deliver} role="radiogroup" aria-label="Delivery">
               <button type="button" role="radio" aria-checked={deliver === "asap"} className={`${s.option} ${deliver === "asap" ? s.picked : ""}`} onClick={() => setDeliver("asap")}>
                 <strong>As soon as its journey ends</strong>
-                <span>{ringKind === "global" ? "After twelve stops around the world." : "Once around the table, then straight home."}</span>
+                <span>{ringKind === "global" ? "After up to twelve stops around the world." : "Once around the table, then straight home."}</span>
               </button>
               {christmasAvailable() && (
                 <button

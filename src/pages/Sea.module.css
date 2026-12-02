@@ -93,6 +93,10 @@
   margin: 0 0 0.3rem;
 }
 
+.sailors {
+  border-left: 3px solid #b9d7ea;
+}
+
 .side {
   display: grid;
   gap: 1rem;

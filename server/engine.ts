@@ -22,15 +22,20 @@ import type {
 } from "../shared/types.ts";
 import { LIMITS } from "../shared/types.ts";
 import { ELF_NAMES, ELF_WISHES } from "./elves.ts";
+import { SAILORS, SAILOR_GEO, SAILOR_RECIPIENTS, SAILOR_WISHES } from "./sailors.ts";
 
 export const GLOBAL_RING_ID = "global";
 
 export const TIMING = {
-  global: { holdMs: 10 * 60_000, sailMs: 6_000, stops: 12, graceMs: 10_000 },
+  global: { holdMs: 10 * 60_000, sailMs: 6_000, stops: 12, graceMs: 10_000, minStopsHome: 8 },
   family: { holdMs: 45_000, sailMs: 2_600, graceMs: 90_000 },
   becalmedMaxMs: 12 * 3600_000,
   elfMinMs: 2_600,
   elfMaxMs: 5_200,
+  // Night Sailors: how long they hold a gift, how many gifts they keep at sea, how long their crossings are.
+  sailorMinMs: 5_000,
+  sailorMaxMs: 11_000,
+  crew: { min: 3, max: 5, gapMinMs: 20_000, gapMaxMs: 45_000, stopsMin: 5, stopsMax: 8, keepMs: 20_000 },
   arrivedKeepMs: 30 * 60_000, // global arrived gifts stay in live state this long
   familyTtlMs: 36 * 3600_000,
   islandTtlMs: 30 * 24 * 3600_000,
@@ -54,6 +59,8 @@ export interface Island {
   countryCode: string;
   city: string;
   isElf: boolean;
+  /** Night Sailor glyph: a spirit of the Global Ring, never a person. Sailors are also isElf (helpers). */
+  spirit?: string;
   joinedAt: number;
   lastSeen: number;
   offlineSince: number | null;
@@ -101,8 +108,10 @@ export interface Gift {
   becalmedSince: number | null;
   elfActAt: number | null;
   kulaKeys: string[];
+  /** Launched by a Night Sailor: theatre for the sea, never saved. */
+  crew?: boolean;
   /** Snapshot of every island on the route, so the journey survives ring pruning. */
-  stopsInfo?: Record<string, { name: string; country: string; countryCode: string; city: string; isElf: boolean }>;
+  stopsInfo?: Record<string, { name: string; country: string; countryCode: string; city: string; isElf: boolean; spirit?: string }>;
 }
 
 export interface EngineState {
@@ -175,6 +184,10 @@ export class RingEngine {
   private slugs = new Map<string, string>(); // slug -> giftId
   private connections = new Map<string, number>(); // islandId -> open sockets
   private presentCache = new Map<string, boolean>();
+  private crewOn = false;
+  private nextCrewAt = 0;
+  private wishDeck: string[] = [];
+  private toDeck: string[] = [];
 
   constructor(hooks: EngineHooks = {}, state?: EngineState) {
     this.hooks = hooks;
@@ -292,10 +305,10 @@ export class RingEngine {
 
   // ---------- rings & islands ----------
 
-  private makeIsland(ring: Ring, cid: string | null, name: string, geo: Geo, isElf = false): Island {
+  private makeIsland(ring: Ring, cid: string | null, name: string, geo: Geo, isElf = false, opts: { id?: string; spirit?: string } = {}): Island {
     const now = this.now();
     const island: Island = {
-      id: newId(),
+      id: opts.id ?? newId(),
       ringId: ring.id,
       cidHash: cid ? hashCid(cid) : "elf:" + newId(6),
       name,
@@ -307,6 +320,7 @@ export class RingEngine {
       lastSeen: now,
       offlineSince: null,
       renown: 0,
+      ...(opts.spirit ? { spirit: opts.spirit } : {}),
     };
     this.state.islands[island.id] = island;
     ring.islandIds.push(island.id);
@@ -416,6 +430,74 @@ export class RingEngine {
     return elves;
   }
 
+  /** Bring the Night Sailors aboard the Global Ring (once), and start their crossings. */
+  ensureSailors(): Island[] {
+    const ring = this.ensureGlobalRing();
+    const out: Island[] = [];
+    for (const s of SAILORS) {
+      let isl = this.state.islands[s.id];
+      if (!isl) isl = this.makeIsland(ring, null, s.name, SAILOR_GEO, true, { id: s.id, spirit: s.glyph });
+      isl.name = s.name;
+      isl.spirit = s.glyph;
+      isl.isElf = true;
+      if (!ring.islandIds.includes(isl.id)) ring.islandIds.push(isl.id);
+      out.push(isl);
+    }
+    this.crewOn = true;
+    return out;
+  }
+
+  private draw(deck: "wishDeck" | "toDeck", source: readonly string[]): string {
+    // A shuffled deck: nothing repeats until every card has been used.
+    if (this[deck].length === 0) {
+      const d = [...source];
+      for (let i = d.length - 1; i > 0; i--) {
+        const j = Math.floor(this.rand() * (i + 1));
+        [d[i], d[j]] = [d[j], d[i]];
+      }
+      this[deck] = d;
+    }
+    return this[deck].pop()!;
+  }
+
+  private sailorWish(): string {
+    return this.draw("wishDeck", SAILOR_WISHES);
+  }
+
+  /** Keep the Global Ring alive: 3 to 5 gifts at sea, launched by the Night Sailors when needed. */
+  private crewTick(now: number) {
+    if (!this.crewOn) return;
+    // Top up straight away if the sea has dropped below the minimum (a crossing just came home).
+    for (let i = 0; i < TIMING.crew.max && this.crewLaunch(now); i++);
+  }
+
+  /** Launch one sailors' gift if the sea needs one. Returns whether it did. */
+  private crewLaunch(now: number): boolean {
+    const sailing = Object.values(this.state.gifts).filter((g) => g.ringId === GLOBAL_RING_ID && g.status === "sailing");
+    const c = TIMING.crew;
+    if (sailing.length >= c.max) return false;
+    if (sailing.length >= c.min && now < this.nextCrewAt) return false;
+    const busy = new Set<string>();
+    for (const g of sailing) {
+      if (g.crew) busy.add(g.fromId);
+      if (g.holderId) busy.add(g.holderId);
+    }
+    const free = SAILORS.map((s) => this.state.islands[s.id]).filter((i): i is Island => !!i && !busy.has(i.id));
+    if (free.length === 0) return false;
+    const from = free[Math.floor(this.rand() * free.length)];
+    const reds = sailing.filter((g) => g.ribbon === "red").length;
+    const golds = sailing.length - reds;
+    const ribbon: Ribbon = reds < golds ? "red" : golds < reds ? "gold" : this.rand() < 0.5 ? "red" : "gold";
+    const stops = c.stopsMin + Math.floor(this.rand() * (c.stopsMax - c.stopsMin + 1));
+    this.launchFrom(
+      from,
+      { ribbon, toIslandId: null, toName: this.draw("toDeck", SAILOR_RECIPIENTS), wish: this.sailorWish(), note: "", deliver: "asap" },
+      { crew: true, stopsTarget: stops },
+    );
+    this.nextCrewAt = now + c.gapMinMs + Math.floor(this.rand() * (c.gapMaxMs - c.gapMinMs));
+    return true;
+  }
+
   private elfWish(): string {
     return ELF_WISHES[Math.floor(this.rand() * ELF_WISHES.length)];
   }
@@ -455,6 +537,7 @@ export class RingEngine {
   private launchFrom(
     from: Island,
     o: { ribbon: Ribbon; toIslandId: string | null; toName: string; wish: string; note: string; deliver: Delivery },
+    extra: { crew?: boolean; stopsTarget?: number } = {},
   ): Gift {
     const ring = this.ring(from.ringId);
     const now = this.now();
@@ -481,7 +564,7 @@ export class RingEngine {
       landedAt: now,
       landed: true,
       deadlineAt: now,
-      stopsTarget: ring.kind === "global" ? TIMING.global.stops : 0,
+      stopsTarget: extra.stopsTarget ?? (ring.kind === "global" ? TIMING.global.stops : 0),
       status: "sailing",
       createdAt: now,
       arrivedAt: null,
@@ -489,11 +572,12 @@ export class RingEngine {
       elfActAt: null,
       kulaKeys: [],
       stopsInfo: {},
+      ...(extra.crew ? { crew: true } : {}),
     };
     this.recordStop(gift, from);
     this.state.gifts[gift.id] = gift;
     this.slugs.set(slug, gift.id);
-    ring.lastActive = now;
+    if (!extra.crew) ring.lastActive = now;
     this.emit(ring.id, { kind: "launch", giftId: gift.id, ribbon: gift.ribbon, fromName: from.name, toName: gift.toName, country: from.country });
     // The sender holds it at the harbour; it sails out at once.
     gift.holderId = from.id;
@@ -511,7 +595,7 @@ export class RingEngine {
       city: island.city,
       text,
       at,
-      ...(island.isElf ? { elf: true } : {}),
+      ...(island.spirit ? { spirit: true } : island.isElf ? { elf: true } : {}),
     };
   }
 
@@ -522,7 +606,8 @@ export class RingEngine {
       country: island.country,
       countryCode: island.countryCode,
       city: island.city,
-      isElf: island.isElf,
+      isElf: island.isElf && !island.spirit,
+      ...(island.spirit ? { spirit: island.spirit } : {}),
     };
   }
 
@@ -540,8 +625,10 @@ export class RingEngine {
     if (now < gift.landedAt - 500) throw new EngineError("The gift is still sailing to you.", 409);
     if (!text) throw new EngineError("Write a wish before passing it on.");
     gift.wishes.push(this.makeWish(island, text, now));
-    island.lastSeen = now;
-    this.ring(gift.ringId).lastActive = now;
+    if (!island.spirit) {
+      island.lastSeen = now;
+      this.ring(gift.ringId).lastActive = now;
+    }
     const ring = this.ring(gift.ringId);
     this.emit(gift.ringId, {
       kind: "wish",
@@ -567,15 +654,23 @@ export class RingEngine {
     let idx = ids.indexOf(from);
     if (idx < 0) idx = 0;
     const dir = gift.ribbon === "red" ? 1 : -1;
-    for (let step = 1; step < n; step++) {
+    // Real players come first: if the next island is a Night Sailor and a person is
+    // lit just beyond it, the gift goes to the person.
+    let sailor: Island | null = null;
+    let horizon = n;
+    for (let step = 1; step < n && step <= horizon; step++) {
       const cand = this.state.islands[ids[(((idx + dir * step) % n) + n) % n]];
       if (!cand) continue;
       if (cand.id === gift.fromId || cand.id === gift.toId) continue;
       if (gift.route.includes(cand.id)) continue;
       if (!this.isPresent(cand, now)) continue;
-      return cand;
+      if (!cand.spirit) return cand;
+      if (!sailor) {
+        sailor = cand;
+        horizon = step + 2;
+      }
     }
-    return null;
+    return sailor;
   }
 
   private advance(gift: Gift, now: number) {
@@ -585,6 +680,8 @@ export class RingEngine {
     const next = this.nextIsland(gift, now);
     if (!next) {
       if (ring.kind === "family") return this.arrive(gift, now);
+      // A sailors' crossing, or a gift that has already gone a long way, comes home with what it has.
+      if (gift.crew || stops >= TIMING.global.minStopsHome) return this.arrive(gift, now);
       // Global: wait at sea for the next eligible island to come online.
       gift.prevHolderId = gift.holderId ?? gift.route[gift.route.length - 1];
       gift.holderId = null;
@@ -613,7 +710,7 @@ export class RingEngine {
     gift.becalmedSince = null;
     gift.arrivedAt = now;
     gift.status = gift.deliverAt && now < gift.deliverAt ? "waiting_for_christmas" : "arrived";
-    ring.giftsHome++;
+    if (!gift.crew) ring.giftsHome++;
     // Renown: +1 per wish that reached home, +5 to the sender.
     for (const w of gift.wishes) {
       const isl = this.state.islands[w.islandId];
@@ -631,41 +728,11 @@ export class RingEngine {
       fromName: gift.fromName,
       wishCount: gift.wishes.length,
       countries,
+      ...(gift.crew ? { crew: true } : {}),
     });
     this.hooks.onArrive?.(gift, this.journey(gift, now));
     this.recordEcho(gift, now);
     this.changed(ring.id);
-  }
-
-  /**
-   * Remove specific Global Ring islands and gifts (and with them their ticker
-   * wishes and renown). Family rings are never touched. Idempotent.
-   */
-  purgeGlobal(islandIds: readonly string[], giftIds: readonly string[]): { islands: number; gifts: number } {
-    const ring = this.ensureGlobalRing();
-    let gifts = 0;
-    let islands = 0;
-    for (const id of giftIds) {
-      const g = this.state.gifts[id];
-      if (g && g.ringId === GLOBAL_RING_ID) {
-        this.dropGift(g);
-        gifts++;
-      }
-    }
-    const drop = new Set(islandIds.filter((id) => this.state.islands[id]?.ringId === GLOBAL_RING_ID));
-    for (const id of drop) {
-      delete this.state.islands[id];
-      this.connections.delete(id);
-      this.presentCache.delete(id);
-      islands++;
-    }
-    ring.islandIds = ring.islandIds.filter((id) => !drop.has(id));
-    this.state.echoes = (this.state.echoes ?? []).filter((e) => !giftIds.includes(e.id));
-    if (gifts || islands) {
-      this.reindex();
-      this.changed(GLOBAL_RING_ID);
-    }
-    return { islands, gifts };
   }
 
   /** Add any arrived Global Ring gifts (live or archived) missing from the echoes. */
@@ -684,8 +751,22 @@ export class RingEngine {
     const echoes = (this.state.echoes ??= []);
     if (echoes.some((e) => e.id === gift.id)) return false;
     if ([j.harbour, ...j.stops].some((st) => isTestName(st.name)) || isTestName(gift.fromName)) return false;
-    const stop = (st: JourneyStop): EchoStop => ({ name: st.name, country: st.country, countryCode: st.countryCode, wish: st.wish?.text ?? null });
-    echoes.push({ id: gift.id, ribbon: gift.ribbon, fromName: gift.fromName, toName: gift.toName, arrivedAt: j.arrivedAt, stops: [stop(j.harbour), ...j.stops.map(stop)] });
+    const stop = (st: JourneyStop): EchoStop => ({
+      name: st.name,
+      country: st.country,
+      countryCode: st.countryCode,
+      wish: st.wish?.text ?? null,
+      ...(st.spirit ? { spirit: true } : {}),
+    });
+    echoes.push({
+      id: gift.id,
+      ribbon: gift.ribbon,
+      fromName: gift.fromName,
+      toName: gift.toName,
+      arrivedAt: j.arrivedAt,
+      stops: [stop(j.harbour), ...j.stops.map(stop)],
+      ...(gift.crew ? { crew: true } : {}),
+    });
     echoes.sort((a, b) => b.arrivedAt - a.arrivedAt);
     echoes.length = Math.min(echoes.length, MAX_ECHOES);
     return echoes.some((e) => e.id === gift.id);
@@ -718,6 +799,13 @@ export class RingEngine {
     }
 
     for (const gift of Object.values(this.state.gifts)) {
+      if (gift.crew && gift.status === "arrived") {
+        if (gift.arrivedAt !== null && now - gift.arrivedAt > TIMING.crew.keepMs) {
+          this.dropGift(gift);
+          this.changed(gift.ringId);
+        }
+        continue;
+      }
       if (gift.status === "waiting_for_christmas") {
         if (gift.deliverAt !== null && now >= gift.deliverAt) {
           gift.status = "arrived";
@@ -755,8 +843,8 @@ export class RingEngine {
         this.emit(ring.id, { kind: "land", giftId: gift.id, islandId: holder.id });
         this.checkKula(gift, holder);
         if (holder.isElf) {
-          const span = TIMING.elfMaxMs - TIMING.elfMinMs;
-          gift.elfActAt = now + TIMING.elfMinMs + Math.floor(this.rand() * span);
+          const [lo, hi] = holder.spirit ? [TIMING.sailorMinMs, TIMING.sailorMaxMs] : [TIMING.elfMinMs, TIMING.elfMaxMs];
+          gift.elfActAt = now + lo + Math.floor(this.rand() * (hi - lo));
         }
       }
 
@@ -773,9 +861,12 @@ export class RingEngine {
         const incoming = Object.values(this.state.gifts).some(
           (g) => g.status === "sailing" && g.holderId === holder.id && !g.landed && g.ribbon !== gift.ribbon,
         );
-        if (!incoming) this.wishFrom(gift, holder, this.elfWish());
+        if (!incoming) this.wishFrom(gift, holder, holder.spirit ? this.sailorWish() : this.elfWish());
       }
     }
+
+    // After arrivals, so a crossing that just came home is replaced at once.
+    this.crewTick(now);
   }
 
   /** Remove stale family rings, homecomings already archived, and long-gone islands. */
@@ -849,7 +940,8 @@ export class RingEngine {
       city: i.city,
       online: this.isPresent(i, now),
       renown: i.renown,
-      isElf: i.isElf,
+      isElf: i.isElf && !i.spirit,
+      ...(i.spirit ? { spirit: i.spirit } : {}),
       seat,
     };
   }
@@ -871,6 +963,7 @@ export class RingEngine {
       deadlineAt: g.deadlineAt,
       status: g.status,
       stopsTarget: g.stopsTarget,
+      ...(g.crew ? { crew: true } : {}),
       stops: g.route.length - 1,
       wishCount: g.wishes.length,
       countries: Array.from(new Set(g.wishes.map((w) => w.country))),
@@ -935,6 +1028,7 @@ export class RingEngine {
         giftsAtSea: gifts.filter((g) => g.status === "sailing").length,
         countries: new Set(lit.filter((i) => !i.isElf).map((i) => i.country)).size,
         giftsHome: ring.giftsHome,
+        sailors: ring.islandIds.filter((id) => this.state.islands[id]?.spirit).length,
       },
       leaders,
       ticker:
@@ -951,6 +1045,7 @@ export class RingEngine {
                 toName: g.toName,
                 ribbon: g.ribbon,
                 at: w.at,
+                ...(w.spirit ? { spirit: true } : {}),
               }))
           : [],
       echoes: ring.kind === "global" ? (this.state.echoes ?? []) : [],
@@ -969,7 +1064,8 @@ export class RingEngine {
         country: live?.country ?? s?.country ?? "",
         countryCode: live?.countryCode ?? s?.countryCode ?? "",
         city: live?.city ?? s?.city ?? "",
-        isElf: live?.isElf ?? s?.isElf ?? false,
+        isElf: live ? live.isElf && !live.spirit : (s?.isElf ?? false),
+        ...((live?.spirit ?? s?.spirit) ? { spirit: live?.spirit ?? s?.spirit } : {}),
       };
     };
     // A Christmas gift opens once its moment has passed, even if the tide hasn't run yet.
@@ -1014,7 +1110,17 @@ export class RingEngine {
     this.hooks.onChange?.(ringId);
   }
 
+  /**
+   * What is saved: everything except the Night Sailors' own crossings (theatre,
+   * rebuilt on wake) and their bookkeeping, so a sea kept busy by sailors alone
+   * produces the same saved state, and no writes.
+   */
   serialize(): EngineState {
-    return this.state;
+    const s = this.state;
+    const gifts: Record<string, Gift> = {};
+    for (const [id, g] of Object.entries(s.gifts)) if (!g.crew) gifts[id] = g;
+    const islands: Record<string, Island> = {};
+    for (const [id, i] of Object.entries(s.islands)) islands[id] = i.spirit ? { ...i, renown: 0, lastSeen: 0, joinedAt: 0, offlineSince: null } : i;
+    return { ...s, gifts, islands, echoes: (s.echoes ?? []).filter((e) => !e.crew) };
   }
 }

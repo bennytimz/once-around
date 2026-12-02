@@ -110,7 +110,7 @@ function AtSea({ j }: { j: Journey }) {
         {visited.map((st, i) => (
           <li key={st.islandId + i}>
             <span className="stamp" style={{ color: "var(--amber)" }}>
-              {countryStamp(st.countryCode, st.isElf)}
+              {countryStamp(st.countryCode, st.isElf, !!st.spirit)}
             </span>{" "}
             {st.name}
           </li>

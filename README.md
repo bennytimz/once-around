@@ -24,7 +24,9 @@ Once Around sends your gift the long way round. It passes through a ring of peop
 
 ### Global Ring: twelve strangers, twelve wishes
 
-Light your island at **/sea**. A gift you launch makes exactly 12 stops at islands that are online, gathering a wish at each (10 minutes per holder), then comes home to a link you can send to the one you love. Choose **Christmas morning** and it stays wrapped until the 25th.
+Light your island at **/sea**. A gift you launch makes up to 12 stops at islands that are online, gathering a wish at each (10 minutes per holder), then comes home to a link you can send to the one you love. Choose **Christmas morning** and it stays wrapped until the 25th.
+
+**The Night Sailors** keep the sea alive. They are ten winter spirits (Frost Lantern, the Ferryman of Snow, Old Tide, Ember of the North and friends), each with a papercut avatar and a *spirit* stamp. They are characters in the world, never presented as people. They keep three to five gifts sailing in both ribbons, carry gifts and tie on short wishes from a curated list of 60, so Kula moments and homecomings keep happening. They always step aside for real players. They are never counted as islands lit, countries or lantern keepers, and their own crossings are never saved.
 
 **Renown** comes from giving, never from keeping: +1 for each of your wishes that reaches home, +3 for a Kula moment, and +5 when a gift you launched arrives. The best givers appear on the *Lantern keepers* board.
 

@@ -421,25 +421,102 @@ describe("echoes skip test islands", () => {
   });
 });
 
-describe("purgeGlobal", () => {
-  it("removes listed Global Ring islands and gifts, their ticker wishes, and never touches family rings", () => {
-    const h = setup();
-    const { ring } = family(h.engine, 2);
-    const a = h.engine.joinGlobal("a", "Ayomide (test)", geo());
-    const b = h.engine.joinGlobal("b", "Ben", geo());
-    h.engine.connect(a.id);
-    h.engine.connect(b.id);
-    const g = h.engine.launch(GLOBAL_RING_ID, "a", { ribbon: "red", toName: "Sam", wish: "test wish" });
-    const familyIsland = ring.islandIds[0];
-    expect(h.engine.snapshot(GLOBAL_RING_ID, null).ticker.length).toBeGreaterThan(0);
-    // A family island id in the list is ignored.
-    expect(h.engine.purgeGlobal([a.id, familyIsland], [g.id])).toEqual({ islands: 1, gifts: 1 });
+describe("Night Sailors", () => {
+  function sea(rand?: () => number) {
+    let t = Date.UTC(2026, 11, 5, 12);
+    const events: RingEvent[] = [];
+    let seed = 7;
+    const r = rand ?? (() => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646);
+    const engine = new RingEngine({ now: () => t, rand: r, onEvent: (_r, ev) => events.push(ev) });
+    engine.ensureSailors();
+    const run = (ms: number, each?: () => void) => {
+      const end = t + ms;
+      while (t < end) {
+        t += 500;
+        engine.tide(t);
+        each?.();
+      }
+    };
+    return { engine, events, run, get t() { return t; } };
+  }
+  const atSea = (e: RingEngine) => Object.values(e.state.gifts).filter((g) => g.ringId === GLOBAL_RING_ID && g.status === "sailing");
+
+  it("keeps 3 to 5 gifts at sea, in both ribbons, with Kula moments and regular homecomings", () => {
+    const h = sea();
+    h.run(5_000);
+    let min = Infinity, max = 0;
+    const ribbons = new Set<string>();
+    h.run(30 * 60_000, () => {
+      const n = atSea(h.engine).length;
+      min = Math.min(min, n);
+      max = Math.max(max, n);
+      for (const g of atSea(h.engine)) ribbons.add(g.ribbon);
+    });
+    expect(min).toBeGreaterThanOrEqual(3);
+    expect(max).toBeLessThanOrEqual(5);
+    expect([...ribbons].sort()).toEqual(["gold", "red"]);
+    const arrivals = h.events.filter((e) => e.kind === "arrive");
+    expect(arrivals.length).toBeGreaterThan(10);
+    expect(arrivals.every((e) => e.kind === "arrive" && e.crew)).toBe(true);
+    expect(h.events.some((e) => e.kind === "kula")).toBe(true);
     const snap = h.engine.snapshot(GLOBAL_RING_ID, null);
-    expect(snap.islands.map((i) => i.name)).toEqual(["Ben"]);
-    expect(snap.gifts).toEqual([]);
-    expect(snap.ticker).toEqual([]);
-    expect(h.engine.giftBySlug(g.slug)).toBeNull();
-    expect(h.engine.state.islands[familyIsland]).toBeDefined();
-    expect(h.engine.purgeGlobal([a.id], [g.id])).toEqual({ islands: 0, gifts: 0 });
+    expect(snap.echoes.length).toBeGreaterThan(0);
+    expect(snap.echoes[0].crew).toBe(true);
+    expect(snap.echoes[0].stops.every((s) => s.spirit)).toBe(true);
+    // Spirits are never counted as people.
+    expect(snap.stats).toMatchObject({ islandsLit: 0, countries: 0, giftsHome: 0, sailors: 10 });
+    expect(snap.leaders).toEqual([]);
+    expect(snap.islands.every((i) => i.spirit && !i.isElf)).toBe(true);
+    expect(snap.ticker.every((w) => w.spirit)).toBe(true);
+    // Finished crossings leave live state quickly.
+    expect(Object.values(h.engine.state.gifts).filter((g) => g.status === "arrived").length).toBeLessThan(6);
+  });
+
+  it("never repeats a wish until the whole list has been used", () => {
+    const h = sea();
+    h.run(25 * 60_000);
+    const texts = h.events.flatMap((e) => (e.kind === "wish" && e.text ? [e.text] : []));
+    const first = texts.slice(0, 50);
+    expect(first.length).toBe(50);
+    expect(new Set(first).size).toBe(50);
+  });
+
+  it("a gift about to reach a sailor goes to a real player just beyond it", () => {
+    const h = sea(() => 0.5);
+    const x = h.engine.joinGlobal("x", "Xavier", geo());
+    const p = h.engine.joinGlobal("p", "Priya", geo("India", "IN", "Pune"));
+    h.engine.connect(x.id);
+    h.engine.connect(p.id);
+    const ring = h.engine.state.rings[GLOBAL_RING_ID];
+    const sailors = ring.islandIds.filter((id) => h.engine.state.islands[id].spirit);
+    ring.islandIds = [x.id, sailors[0], p.id, ...sailors.slice(1)];
+    const g = h.engine.launch(GLOBAL_RING_ID, "x", { ribbon: "red", toName: "Mum", wish: "hi" });
+    expect(g.holderId).toBe(p.id);
+  });
+
+  it("a person's gift carried only by sailors still comes home", () => {
+    const h = sea();
+    const a = h.engine.joinGlobal("a", "Ada", geo());
+    h.engine.connect(a.id);
+    const g = h.engine.launch(GLOBAL_RING_ID, "a", { ribbon: "gold", toName: "Sam", wish: "hello" });
+    h.run(10 * 60_000);
+    expect(g.status).toBe("arrived");
+    expect(g.wishes.slice(1).every((w) => w.spirit)).toBe(true);
+    expect(h.engine.snapshot(GLOBAL_RING_ID, null).stats.giftsHome).toBe(1);
+  });
+
+  it("sailors alone never change what is saved", () => {
+    const h = sea();
+    h.run(10_000);
+    const a = JSON.stringify(h.engine.serialize());
+    h.run(20 * 60_000);
+    const b = JSON.stringify(h.engine.serialize());
+    expect(b).toBe(a);
+    expect(Object.values(h.engine.serialize().gifts).some((g) => g.crew)).toBe(false);
+    // And on wake, the sailors pick up again.
+    const woke = new RingEngine({ now: () => h.t + 60_000 }, JSON.parse(b));
+    woke.ensureSailors();
+    woke.tide(h.t + 61_000);
+    expect(atSea(woke).length).toBeGreaterThan(0);
   });
 });

@@ -107,14 +107,22 @@ export function createSaver(getState: () => EngineState, delayMs = 1200) {
   let timer: ReturnType<typeof setTimeout> | null = null;
   let writing: Promise<void> = Promise.resolve();
   let dirty = false;
+  let last: string | null = null; // what Blobs holds now: skip writes that would change nothing
   const write = () => {
     timer = null;
     if (!dirty) return writing;
     dirty = false;
     writing = writing
-      .then(() => saveState(getState()))
+      .then(() => {
+        const state = getState();
+        const json = JSON.stringify(state);
+        if (json === last) return;
+        last = json;
+        return saveState(state);
+      })
       .catch((err) => {
         dirty = true;
+        last = null;
         console.error("[store] save failed", err);
       });
     return writing;

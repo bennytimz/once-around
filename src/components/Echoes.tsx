@@ -140,7 +140,7 @@ export function Echoes({ echoes, now }: { echoes: Echo[]; now: number }) {
             small
             quiet={!stop.wish}
             rot={beat.stop % 2 ? 2 : -2}
-            wish={{ text: stop.wish ?? "", islandName: beat.stop === 0 ? `${stop.name} (sender)` : stop.name, country: stop.country, countryCode: stop.countryCode, city: "" }}
+            wish={{ text: stop.wish ?? "", islandName: beat.stop === 0 ? `${stop.name} (sender)` : stop.name, country: stop.country, countryCode: stop.countryCode, city: "", spirit: stop.spirit }}
           />
         )}
       </div>

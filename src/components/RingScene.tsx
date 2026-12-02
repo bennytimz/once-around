@@ -154,7 +154,7 @@ export function RingScene({ snap, serverNow, kulas = [], onKulaDone, compact, la
           const home = homeByIsland.get(isl.id) ?? [];
           return (
             <g key={isl.id} transform={`translate(${p.x},${p.y})`}>
-              <IslandArt id={isl.id} lit={isl.online} elf={isl.isElf} scale={scale} you={isl.id === snap.you} host={isl.id === snap.ring.hostIslandId} />
+              <IslandArt id={isl.id} lit={isl.online} elf={isl.isElf} spirit={isl.spirit} scale={scale} you={isl.id === snap.you} host={isl.id === snap.ring.hostIslandId} />
               {home.length > 0 && (
                 <g transform={`translate(${-44 * scale},${-30 * scale})`} className={s.home}>
                   <circle r={26 * scale} fill="url(#homeGlow)" />
@@ -208,7 +208,7 @@ function IslandLabel({ island, scale, you, compact }: { island: IslandView; scal
   const name = island.name.length > 16 ? island.name.slice(0, 15) + "…" : island.name;
   const fs = Math.max(12, (compact ? 17 : 15) * Math.max(scale, 0.75));
   const w = Math.max(56, name.length * fs * 0.56 + 18);
-  const code = island.isElf ? "ELF" : island.countryCode || "";
+  const code = island.spirit ? "SPIRIT" : island.isElf ? "ELF" : island.countryCode || "";
   return (
     <g transform={`translate(0,${30 * scale + 8})`} className={s.label}>
       <rect x={-w / 2} y={0} width={w} height={fs + 10} rx="2" className={you ? s.labelYou : s.labelPaper} />
@@ -216,7 +216,7 @@ function IslandLabel({ island, scale, you, compact }: { island: IslandView; scal
         {you ? "You" : name}
       </text>
       {code && (
-        <text x={w / 2 + 5} y={fs * 0.95} textAnchor="start" fontSize={fs * 0.66} className={island.isElf ? s.elfStamp : s.stamp}>
+        <text x={w / 2 + 5} y={fs * 0.95} textAnchor="start" fontSize={fs * 0.66} className={island.spirit ? s.spiritStamp : island.isElf ? s.elfStamp : s.stamp}>
           {code}
         </text>
       )}

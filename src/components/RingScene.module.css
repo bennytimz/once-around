@@ -108,6 +108,13 @@
   fill: #8fd3a8;
 }
 
+.spiritStamp {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  fill: #b9d7ea;
+}
+
 :global(.island .window) {
   animation: flicker 3.4s ease-in-out infinite;
 }

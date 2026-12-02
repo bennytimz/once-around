@@ -38,7 +38,18 @@ export default function Sea() {
     }
     if (ev.kind === "arrive") {
       sfx.bell();
-      push({ text: <>A gift for <b>{ev.toName}</b> came home with {ev.wishCount} wishes{ev.countries > 1 ? ` from ${ev.countries} countries` : ""}.</>, tone: "warm" });
+      push({
+        text: ev.crew ? (
+          <>
+            A Night Sailors' gift for <b>{ev.toName}</b> came home with {ev.wishCount} wishes.
+          </>
+        ) : (
+          <>
+            A gift for <b>{ev.toName}</b> came home with {ev.wishCount} wishes{ev.countries > 1 ? ` from ${ev.countries} countries` : ""}.
+          </>
+        ),
+        tone: "warm",
+      });
     }
     if (ev.kind === "launch") sfx.sail();
   });
@@ -73,6 +84,11 @@ export default function Sea() {
           <span>
             <b>{st.giftsHome}</b> home so far
           </span>
+          {st.sailors > 0 && (
+            <span>
+              <b>{st.sailors}</b> Night Sailors
+            </span>
+          )}
         </p>
         {echoes.length > 0 && (
           <p className={s.echoNote}>
@@ -127,6 +143,17 @@ export default function Sea() {
             <LightIsland onJoined={hello} />
           )}
 
+          {st.sailors > 0 && (
+            <div className={`card-dark ${s.panel} ${s.sailors}`}>
+              <h2 className={s.ph}>About the Night Sailors</h2>
+              <p className="muted" style={{ margin: 0, fontSize: ".95rem" }}>
+                {st.sailors} winter spirits live on this sea: Frost Lantern, the Ferryman of Snow, Old Tide, Ember of the North and their friends. They are
+                part of the game, not people, and every island, wish and gift of theirs wears a <b>spirit</b> stamp. They launch, carry and bless gifts so
+                the sea never sleeps, and always step aside for you: a gift about to reach a sailor goes to a real islander lit just beyond it.
+              </p>
+            </div>
+          )}
+
           <div className={`card-dark ${s.panel}`}>
             <h2 className={s.ph}>Lantern keepers</h2>
             {snap.leaders.length === 0 ? (
@@ -153,7 +180,8 @@ export default function Sea() {
               <li>Each gift makes twelve stops around the world, like the Twelve Days of Christmas.</li>
               <li>Red ribbons sail clockwise, gold counterclockwise.</li>
               <li>Each holder has ten minutes to add a wish. Islands that are dark are skipped.</li>
-              <li>If the sea is quiet for twelve hours, a gift comes home with the wishes it has gathered.</li>
+              <li>A gift that has made eight stops and finds no new island lit comes home with what it has. One that hasn't waits at sea, for up to twelve hours.</li>
+              <li>The Night Sailors are spirits of the sea, not players. Their own gifts take shorter crossings, and they never count as islands lit or as countries.</li>
             </ul>
           </details>
         </aside>
@@ -167,7 +195,7 @@ export default function Sea() {
             {[...ticker, ...ticker].map((w, i) => (
               <span key={i} className={s.tick} aria-hidden={i >= ticker.length}>
                 <span className="stamp" style={{ color: w.ribbon === "red" ? "#e0606a" : "var(--gold)" }}>
-                  {countryStamp(w.countryCode)}
+                  {countryStamp(w.countryCode, false, w.spirit)}
                 </span>
                 <span className="hand">“{w.text}”</span>
                 <span className={s.tickBy}>
