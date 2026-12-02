@@ -8,8 +8,9 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "netlify dev",
+    "dev": "node scripts/dev.mjs",
     "dev:client": "vite",
+    "serve": "netlify dev --offline",
     "build": "vite build",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",

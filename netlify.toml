@@ -5,19 +5,16 @@
 [build.environment]
   NODE_VERSION = "24"
 
+# `netlify dev` runs Netlify Server and serves the built app from dist.
+# For hot reload, run `npm run dev` instead: Vite on :5173 proxies /api, /ws
+# and /og to the server on :8888.
 [dev]
-  command = "npm run dev:client"
-  targetPort = 5173
+  framework = "#static"
+  publish = "dist"
   port = 8888
-  framework = "#custom"
   autoLaunch = false
 
 [[headers]]
   for = "/assets/*"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
-
-[[headers]]
-  for = "/fonts/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
