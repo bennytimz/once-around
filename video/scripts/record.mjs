@@ -285,4 +285,15 @@ if (scene === "sea") {
   await rec.stop();
 }
 
+if (scene === "sealive") {
+  // The living Global Ring, watched as a visitor: no island lit, nothing written.
+  const tv = await (await tvContext()).newPage();
+  await tv.goto(base + "/sea", { waitUntil: "networkidle" });
+  await sleep(4000);
+  const rec = await recorder(tv, "sealive", 1920, 1080);
+  rec.mark("start");
+  await sleep(48_000);
+  await rec.stop();
+}
+
 await browser.close();

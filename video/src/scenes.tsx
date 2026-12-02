@@ -115,17 +115,26 @@ export const DEMO: Scene[] = [
     pad: 0.9,
     render: (len) => (
       <>
-        <Sequence durationInFrames={Math.round(6.5 * FPS)}>
-          <Footage src="sea.mp4" from={8.5} len={6.5} zoom={[1.0, 1.08]} origin="30% 50%" />
+        {/* The living Global Ring: the Night Sailors keep gifts moving. */}
+        <Sequence durationInFrames={Math.round(5.5 * FPS)}>
+          <Footage src="sealive.mp4" from={2} len={5.5} zoom={[1.0, 1.06]} origin="34% 45%" />
         </Sequence>
-        <Sequence from={Math.round(6.5 * FPS)}>
+        <Sequence from={Math.round(5.5 * FPS)} durationInFrames={Math.round(5.2 * FPS)}>
           <FadeIn frames={8}>
-            <Footage src="sea.mp4" from={36} len={len - 6.5} zoom={[1.05, 1.15]} origin="40% 55%" />
+            <Footage src="sealive.mp4" from={21} len={5.2} zoom={[1.3, 1.42]} origin="34% 42%" />
           </FadeIn>
         </Sequence>
-        <Label x={1220} y={830} delay={1}>
-          test islands, labelled as tests
-        </Label>
+        {/* "Choose Christmas morning": the delivery step of the launch form. */}
+        <Sequence from={Math.round(10.7 * FPS)}>
+          <FadeIn frames={8}>
+            <Footage src="sea.mp4" from={17.8} len={len - 10.7} zoom={[1.08, 1.16]} origin="50% 45%" />
+          </FadeIn>
+        </Sequence>
+        <Sequence durationInFrames={Math.round(10.7 * FPS)}>
+          <Label x={90} y={150} delay={1}>
+            Night Sailors: spirits, labelled as spirits
+          </Label>
+        </Sequence>
       </>
     ),
   },
