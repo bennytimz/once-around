@@ -1,0 +1,146 @@
+.wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 260px;
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.current {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+.red {
+  stroke: var(--red);
+  stroke-dasharray: 14 16;
+  animation: flow-cw 3.2s linear infinite;
+}
+
+.gold {
+  stroke: var(--gold);
+  stroke-dasharray: 4 14;
+  animation: flow-ccw 3.6s linear infinite;
+}
+
+@keyframes flow-cw {
+  to {
+    stroke-dashoffset: -60;
+  }
+}
+
+@keyframes flow-ccw {
+  to {
+    stroke-dashoffset: 72;
+  }
+}
+
+.trail {
+  fill: none;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  opacity: 0;
+}
+
+.frost {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  filter: drop-shadow(0 0 3px rgb(220 232 240 / 0.6));
+}
+
+.boat {
+  will-change: transform;
+}
+
+.home {
+  animation: home-glow 2.4s ease-in-out infinite;
+}
+
+@keyframes home-glow {
+  50% {
+    opacity: 0.8;
+  }
+}
+
+.label {
+  pointer-events: none;
+}
+
+.labelPaper {
+  fill: #f5ede0;
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.5));
+}
+
+.labelYou {
+  fill: #f4b860;
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.5));
+}
+
+.labelText {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  fill: #2a211c;
+}
+
+.stamp,
+.elfStamp {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  fill: #f4b860;
+}
+
+.elfStamp {
+  fill: #8fd3a8;
+}
+
+:global(.island .window) {
+  animation: flicker 3.4s ease-in-out infinite;
+}
+
+:global(.island .window-glow) {
+  animation: glow 3.4s ease-in-out infinite;
+}
+
+:global(.you-ring) {
+  animation: you 2.4s linear infinite;
+}
+
+@keyframes flicker {
+  0%,
+  100% {
+    fill: #f4b860;
+  }
+  40% {
+    fill: #ffd08a;
+  }
+  55% {
+    fill: #e9a24a;
+  }
+}
+
+@keyframes glow {
+  50% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes you {
+  to {
+    stroke-dashoffset: -22;
+  }
+}

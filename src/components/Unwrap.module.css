@@ -1,0 +1,220 @@
+.root {
+  position: relative;
+  display: grid;
+  gap: 2rem;
+  justify-items: center;
+  width: 100%;
+}
+
+.boxArea {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 0.6rem;
+  width: 100%;
+}
+
+.title {
+  font-size: clamp(2.4rem, 8vw, 4.6rem);
+}
+
+.lede {
+  max-width: 34ch;
+  font-size: 1.1rem;
+  color: rgb(245 237 224 / 0.8);
+}
+
+.perspective {
+  perspective: 1100px;
+  width: min(440px, 92vw);
+}
+
+.stage {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.boxButton {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  animation: bob 3.2s ease-in-out infinite;
+}
+
+.boxButton:disabled {
+  cursor: default;
+  animation: none;
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-8px) rotate(-1deg);
+  }
+}
+
+.boxSvg {
+  width: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 18px 24px rgb(0 0 0 / 0.45));
+}
+
+.pull {
+  margin-top: 0.4rem;
+  animation: nudge 2.6s ease-in-out infinite;
+}
+
+@keyframes nudge {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+  }
+  88% {
+    transform: translateY(-4px) rotate(-1deg);
+  }
+  94% {
+    transform: translateY(0) rotate(1deg);
+  }
+}
+
+.skip {
+  justify-self: center;
+}
+
+.journey {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+}
+
+.journeyHead {
+  text-align: center;
+  display: grid;
+  gap: 0.4rem;
+  justify-items: center;
+}
+
+.map {
+  width: 100%;
+  overflow: visible;
+}
+
+.mapLabel {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  fill: var(--cream);
+  paint-order: stroke;
+  stroke: rgb(11 26 43 / 0.85);
+  stroke-width: 4px;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 1.4rem;
+  padding: 0.5rem 0 1rem;
+  position: relative;
+}
+
+/* A garland the tags hang from. */
+.tags::before {
+  content: "";
+  position: absolute;
+  inset: 0 6% auto;
+  height: 14px;
+  border-bottom: 2px solid rgb(201 167 124 / 0.6);
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+}
+
+.tagSlot {
+  position: relative;
+}
+
+.harbourLabel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+.noteArea {
+  display: grid;
+  justify-items: center;
+  gap: 1.4rem;
+  width: 100%;
+  perspective: 900px;
+}
+
+.note {
+  position: relative;
+  width: min(560px, 100%);
+  padding: 2.4rem clamp(1.2rem, 4vw, 2.4rem) 1.8rem;
+  text-align: center;
+  transform-style: preserve-3d;
+  overflow: visible;
+}
+
+.flap {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 46px;
+  background: linear-gradient(var(--cream-2), var(--cream));
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  backface-visibility: hidden;
+}
+
+.noteText {
+  font-size: clamp(1.9rem, 5vw, 2.6rem);
+  line-height: 1.1;
+  color: var(--ink);
+  margin: 0.5rem 0 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.noteFrom {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  color: var(--ink-2);
+}
+
+.fleck {
+  position: absolute;
+  top: 10px;
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  justify-content: center;
+}
+
+/* Big-screen finale */
+.theatre .title {
+  font-size: clamp(3rem, 6vw, 6rem);
+}
+
+.theatre .lede {
+  font-size: 1.5rem;
+}
+
+.theatre .perspective {
+  width: min(520px, 50vh);
+}
+
+.theatre .tags :global(.tag-text) {
+  font-size: 1.8rem;
+}

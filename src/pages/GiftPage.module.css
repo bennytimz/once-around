@@ -1,0 +1,96 @@
+.main {
+  padding: clamp(1rem, 4vh, 3rem) 0 2rem;
+  display: grid;
+  justify-items: center;
+}
+
+.center {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 1rem;
+  max-width: 680px;
+}
+
+.lede {
+  max-width: 36ch;
+  font-size: 1.1rem;
+  color: rgb(245 237 224 / 0.85);
+}
+
+.boat {
+  width: min(300px, 70vw);
+  overflow: visible;
+  animation: sway 3.4s ease-in-out infinite;
+}
+
+@keyframes sway {
+  50% {
+    transform: translateY(-8px) rotate(-3deg);
+  }
+}
+
+.route {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1rem;
+}
+
+.route li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.todo {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px dashed rgb(245 237 224 / 0.45);
+  font-size: 0;
+}
+
+.xmasBox {
+  width: min(240px, 60vw);
+  overflow: visible;
+  filter: drop-shadow(0 14px 18px rgb(0 0 0 / 0.5));
+  animation: sway 3.4s ease-in-out infinite;
+}
+
+.countdown {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.unit {
+  display: grid;
+  justify-items: center;
+  min-width: 82px;
+  padding: 0.7rem 0.6rem 0.5rem;
+}
+
+.unit:nth-child(odd) {
+  transform: rotate(-1.5deg);
+}
+
+.unit:nth-child(even) {
+  transform: rotate(1.2deg);
+}
+
+.num {
+  font: 600 2.4rem/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.unitLabel {
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}

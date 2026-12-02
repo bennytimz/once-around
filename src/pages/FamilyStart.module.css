@@ -1,0 +1,59 @@
+.main {
+  display: grid;
+  gap: 2.2rem;
+  padding: clamp(1.5rem, 6vh, 4rem) 0 2rem;
+}
+
+.intro {
+  max-width: 44rem;
+  display: grid;
+  gap: 0.8rem;
+}
+
+.lede {
+  font-size: 1.15rem;
+  color: rgb(245 237 224 / 0.85);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 1.4rem;
+  align-items: start;
+}
+
+.card {
+  display: grid;
+  gap: 1rem;
+  padding: 1.6rem clamp(1.1rem, 3vw, 2rem);
+}
+
+.card:first-child {
+  transform: rotate(-0.6deg);
+}
+
+.card:last-child {
+  transform: rotate(0.5deg);
+}
+
+.h {
+  color: var(--ink);
+  font-size: 1.8rem;
+}
+
+.small {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--ink-2);
+}
+
+.code {
+  font: 700 1.8rem var(--font-ui);
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+}
+
+.error {
+  color: var(--amber);
+  font-weight: 600;
+}

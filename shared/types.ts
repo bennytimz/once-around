@@ -78,12 +78,24 @@ export interface LeaderEntry {
   renown: number;
 }
 
+export interface TickerWish {
+  islandName: string;
+  country: string;
+  countryCode: string;
+  text: string;
+  toName: string;
+  ribbon: Ribbon;
+  at: number;
+}
+
 export interface RingSnapshot {
   ring: RingInfo;
   islands: IslandView[];
   gifts: GiftView[];
   stats: RingStats;
   leaders: LeaderEntry[];
+  /** Global Ring only: the latest wishes, newest first, for the ticker. */
+  ticker: TickerWish[];
   you: string | null; // your island id in this ring
   now: number; // server clock, for skew correction
 }

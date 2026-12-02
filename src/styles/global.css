@@ -1,0 +1,421 @@
+@import "@fontsource-variable/fraunces/full.css";
+@import "@fontsource-variable/instrument-sans/wdth.css";
+@import "@fontsource-variable/caveat/wght.css";
+
+:root {
+  --sea-0: #07121f;
+  --sea-1: #0b1a2b;
+  --sea-2: #102a43;
+  --sea-3: #173b5c;
+  --pine: #1f3d36;
+  --pine-2: #2b5247;
+  --pine-3: #3c6b5b;
+  --amber: #f4b860;
+  --amber-deep: #df953a;
+  --red: #c8323c;
+  --red-deep: #9a232d;
+  --gold: #d9a441;
+  --gold-deep: #a97a26;
+  --cream: #f5ede0;
+  --cream-2: #eadfcb;
+  --cream-3: #d9c9ad;
+  --kraft: #c49b6c;
+  --ink: #2a211c;
+  --ink-2: #5a4a3e;
+  --frost: #dce8f0;
+
+  --font-display: "Fraunces Variable", "Iowan Old Style", Georgia, serif;
+  --font-ui: "Instrument Sans Variable", "Segoe UI", system-ui, sans-serif;
+  --font-hand: "Caveat Variable", "Segoe Print", "Bradley Hand", cursive;
+
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.27  0 0 0 0 0.2  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --fibres: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='f'><feTurbulence type='turbulence' baseFrequency='.012 .2' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 0.4  0 0 0 0 0.32  0 0 0 0 0.24  0 0 0 .18 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>");
+
+  --ease-paper: cubic-bezier(0.2, 0.9, 0.25, 1.1);
+  --radius-paper: 3px;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--sea-1);
+  color: var(--cream);
+  font-family: var(--font-ui);
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* A whisper of paper over everything. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--grain);
+  opacity: 0.09;
+  z-index: 100;
+}
+
+h1,
+h2,
+h3,
+.display {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100, "WONK" 0;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2.6rem, 7vw, 5.6rem);
+  font-optical-sizing: auto;
+}
+
+h2 {
+  font-size: clamp(1.9rem, 4.4vw, 3.2rem);
+}
+
+h3 {
+  font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+}
+
+p {
+  margin: 0 0 1em;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--amber);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.eyebrow {
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--amber);
+  font-weight: 600;
+}
+
+.hand {
+  font-family: var(--font-hand);
+  font-weight: 600;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: var(--amber);
+  color: var(--ink);
+}
+
+/* ---------- Paper ---------- */
+
+.paper {
+  position: relative;
+  color: var(--ink);
+  background-color: var(--cream);
+  background-image: var(--grain), var(--fibres);
+  border-radius: var(--radius-paper);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.4),
+    inset 0 -14px 28px -18px rgb(90 60 30 / 0.28),
+    0 1px 0 rgb(0 0 0 / 0.15),
+    0 10px 24px -8px rgb(0 0 0 / 0.55),
+    0 2px 4px rgb(0 0 0 / 0.25);
+}
+
+.paper a {
+  color: var(--red-deep);
+}
+
+/* A dark cut-paper panel: pine card stock floating on the sea. */
+.card-dark {
+  position: relative;
+  background-color: #12293a;
+  background-image: var(--grain);
+  border-radius: var(--radius-paper);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    inset 0 -18px 30px -20px rgb(0 0 0 / 0.6),
+    0 14px 30px -12px rgb(0 0 0 / 0.7);
+}
+
+/* ---------- Buttons that press like paper ---------- */
+
+.btn {
+  --face: var(--cream);
+  --edge: var(--cream-3);
+  --text: var(--ink);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  min-height: 48px;
+  padding: 0.8em 1.4em;
+  border: 0;
+  border-radius: 3px;
+  font: 600 1rem/1.1 var(--font-ui);
+  letter-spacing: 0.01em;
+  color: var(--text);
+  text-decoration: none;
+  background-color: var(--face);
+  background-image: var(--grain);
+  box-shadow:
+    0 4px 0 var(--edge),
+    0 9px 16px -6px rgb(0 0 0 / 0.6),
+    inset 0 1px 0 rgb(255 255 255 / 0.35);
+  transform: translateY(0) rotate(var(--tilt, 0deg));
+  transition:
+    transform 0.12s var(--ease-paper),
+    box-shadow 0.12s var(--ease-paper),
+    filter 0.2s;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn:hover {
+  filter: brightness(1.05);
+  text-decoration: none;
+}
+
+.btn:active {
+  transform: translateY(3px) rotate(var(--tilt, 0deg));
+  box-shadow:
+    0 1px 0 var(--edge),
+    0 3px 6px -2px rgb(0 0 0 / 0.5),
+    inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  filter: saturate(0.4) brightness(0.8);
+}
+
+.btn-ribbon {
+  --face: var(--red);
+  --edge: var(--red-deep);
+  --text: var(--cream);
+}
+
+/* Stitched edge, like a ribbon. */
+.btn-ribbon::before,
+.btn-gold::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1.5px dashed rgb(255 240 220 / 0.45);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.btn-gold {
+  --face: var(--gold);
+  --edge: var(--gold-deep);
+  --text: var(--ink);
+}
+
+.btn-gold::before {
+  border-color: rgb(60 40 10 / 0.35);
+}
+
+.btn-pine {
+  --face: var(--pine-2);
+  --edge: #14291f;
+  --text: var(--cream);
+}
+
+.btn-ghost {
+  --face: transparent;
+  --edge: transparent;
+  --text: var(--cream);
+  background-image: none;
+  box-shadow: inset 0 0 0 1.5px rgb(245 237 224 / 0.45);
+}
+
+.btn-ghost:active {
+  box-shadow: inset 0 0 0 1.5px rgb(245 237 224 / 0.7);
+}
+
+.btn-big {
+  min-height: 60px;
+  font-size: 1.15rem;
+  padding: 1em 1.8em;
+}
+
+.btn-small {
+  min-height: 40px;
+  padding: 0.55em 1em;
+  font-size: 0.92rem;
+}
+
+/* ---------- Form fields: paper slips ---------- */
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.field label,
+.label {
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.7em 0.9em;
+  font: 500 1.05rem var(--font-ui);
+  color: var(--ink);
+  background: #fffaf1;
+  border: 1.5px solid var(--cream-3);
+  border-radius: 3px;
+  box-shadow: inset 0 2px 4px rgb(90 60 30 / 0.12);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--amber-deep);
+  box-shadow:
+    inset 0 2px 4px rgb(90 60 30 / 0.12),
+    0 0 0 3px rgb(244 184 96 / 0.45);
+}
+
+.input::placeholder {
+  color: #9b8a78;
+}
+
+textarea.input {
+  resize: none;
+  line-height: 1.35;
+}
+
+/* ---------- Gift tag ---------- */
+
+.tag {
+  --tag-rot: 0deg;
+  position: relative;
+  color: var(--ink);
+  background-color: #ecdcbc;
+  background-image: var(--grain), var(--fibres);
+  padding: 1.1rem 1.1rem 0.9rem 2.2rem;
+  clip-path: polygon(0 50%, 1.3rem 0, 100% 0, 100% 100%, 1.3rem 100%);
+  filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.45));
+  transform: rotate(var(--tag-rot));
+}
+
+.tag::before {
+  /* The punched hole. */
+  content: "";
+  position: absolute;
+  left: 0.85rem;
+  top: calc(50% - 5px);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--sea-1);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.6);
+}
+
+.tag-text {
+  font-family: var(--font-hand);
+  font-weight: 600;
+  font-size: 1.45rem;
+  line-height: 1.12;
+  color: #2b2420;
+}
+
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.12em 0.5em;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+  font: 700 0.68rem/1.4 var(--font-ui);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--red-deep);
+  transform: rotate(-3deg);
+  opacity: 0.85;
+}
+
+/* ---------- Layout bits ---------- */
+
+.shell {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+}
+
+.page {
+  position: relative;
+  z-index: 2;
+  width: min(1120px, 100% - 2.5rem);
+  margin: 0 auto;
+}
+
+.muted {
+  color: rgb(245 237 224 / 0.72);
+}
+
+.on-paper-muted {
+  color: var(--ink-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

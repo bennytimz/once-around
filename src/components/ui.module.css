@@ -1,0 +1,125 @@
+.dialog {
+  width: min(680px, calc(100vw - 1.2rem));
+  max-height: calc(100dvh - 1.2rem);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  overflow: visible;
+}
+
+.wide {
+  width: min(1100px, calc(100vw - 1.2rem));
+}
+
+.dialog::backdrop {
+  background: rgb(4 10 18 / 0.72);
+  backdrop-filter: blur(2px);
+}
+
+.dialogInner {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  max-height: calc(100dvh - 1.2rem);
+  overflow-y: auto;
+  padding: 2.6rem 0.2rem 1rem;
+}
+
+.close {
+  position: absolute;
+  top: 0;
+  right: 0.2rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgb(0 0 0 / 0.4);
+}
+
+.toasts {
+  position: fixed;
+  left: max(0.8rem, env(safe-area-inset-left));
+  bottom: max(0.8rem, env(safe-area-inset-bottom));
+  z-index: 60;
+  display: grid;
+  gap: 0.6rem;
+  width: min(380px, calc(100vw - 1.6rem));
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.8rem 0.9rem;
+  font-size: 0.95rem;
+  pointer-events: auto;
+  animation: toast-in 0.45s var(--ease-paper);
+}
+
+.warm {
+  border-left: 5px solid var(--amber-deep);
+}
+
+.kula {
+  border-left: 5px solid var(--red);
+  background-image:
+    linear-gradient(90deg, rgb(200 50 60 / 0.08), rgb(217 164 65 / 0.12)),
+    var(--grain);
+}
+
+.quiet {
+  opacity: 0.92;
+}
+
+.toastActions {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.toastX {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: none;
+  font-size: 1.4rem;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+@keyframes toast-in {
+  from {
+    transform: translateY(20px) rotate(-2deg);
+    opacity: 0;
+  }
+}
+
+.loading {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  padding: 4rem 1rem;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  color: rgb(245 237 224 / 0.85);
+}
+
+.loadingBoat {
+  animation: rock 2.4s ease-in-out infinite;
+}
+
+@keyframes rock {
+  50% {
+    transform: translateY(-5px) rotate(-4deg);
+  }
+}

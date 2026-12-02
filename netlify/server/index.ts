@@ -65,6 +65,7 @@ function boot(): Promise<void> {
 }
 
 let tideCount = 0;
+const bootedAt = Date.now();
 function tide() {
   try {
     engine.tide();
@@ -192,7 +193,7 @@ async function api(req: Request, url: URL, context: Context): Promise<Response> 
 
   // GET /api/hello — clock sync & health
   if (method === "GET" && parts[0] === "hello") {
-    return json({ now: Date.now(), sockets: hub.size, geo: geoOf(context) });
+    return json({ now: Date.now(), sockets: hub.size, uptimeS: Math.round((Date.now() - bootedAt) / 1000), tides: tideCount, geo: geoOf(context) });
   }
 
   // GET /api/sea — the Global Ring, for watch mode before the socket connects

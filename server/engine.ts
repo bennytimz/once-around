@@ -872,6 +872,22 @@ export class RingEngine {
         giftsHome: ring.giftsHome,
       },
       leaders,
+      ticker:
+        ring.kind === "global"
+          ? gifts
+              .flatMap((g) => g.wishes.map((w) => ({ w, g })))
+              .sort((a, b) => b.w.at - a.w.at)
+              .slice(0, 14)
+              .map(({ w, g }) => ({
+                islandName: w.islandName,
+                country: w.country,
+                countryCode: w.countryCode,
+                text: w.text,
+                toName: g.toName,
+                ribbon: g.ribbon,
+                at: w.at,
+              }))
+          : [],
       you: you?.id ?? null,
       now,
     };
